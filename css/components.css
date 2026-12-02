@@ -1,0 +1,528 @@
+/* =========================================================
+   Кегль — компоненты: логотип, кнопки, карточки, текст
+   ========================================================= */
+
+/* ---------- Логотип (только CSS) ---------- */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+}
+
+.logo__mark {
+  --logo-size: 36px;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  overflow: hidden;
+  background: var(--ink);
+  border-radius: 4px;
+}
+
+.logo__mark::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  top: 19%;
+  width: 11%;
+  height: 62%;
+  background: var(--bg);
+}
+
+.logo__mark::after {
+  content: "";
+  position: absolute;
+  left: 24%;
+  bottom: 50%;
+  width: 11%;
+  height: 50%;
+  background: var(--bg);
+  transform: rotate(45deg);
+  transform-origin: bottom left;
+}
+
+.logo__mark span {
+  position: absolute;
+  left: 24%;
+  top: 50%;
+  width: 11%;
+  height: 50%;
+  background: var(--bg);
+  transform: rotate(-45deg);
+  transform-origin: top left;
+}
+
+.logo__text {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.logo--footer .logo__mark {
+  --logo-size: 30px;
+}
+
+/* ---------- Текст ---------- */
+
+.eyebrow {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lead {
+  max-width: 62ch;
+  font-size: clamp(1.05rem, 2vw, 1.22rem);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.link-arrow {
+  display: inline-block;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.link-arrow:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Кнопки ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  text-decoration: none;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.button--ghost {
+  color: var(--ink);
+  background: transparent;
+}
+
+.button--ghost:hover {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.button--small {
+  min-height: 40px;
+  font-size: 0.86rem;
+}
+
+/* ---------- Первый экран ---------- */
+
+.hero {
+  padding-block: clamp(3rem, 8vw, 5.5rem) clamp(2rem, 5vw, 4rem);
+}
+
+.hero__title {
+  font-size: clamp(4rem, 15vw, 9rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.06em;
+}
+
+.hero__dot {
+  color: var(--accent);
+}
+
+.hero__tagline {
+  max-width: 22ch;
+  margin-top: 1.25rem;
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.hero__lead {
+  max-width: 58ch;
+  margin-top: 1.5rem;
+  font-size: 1.02rem;
+  color: var(--muted);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.hero__meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 640px;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.hero__meta dt {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero__meta dd {
+  margin-top: 0.2rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* ---------- Карточки ---------- */
+
+.card {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.card__link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+}
+
+.card__media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.card__title {
+  font-size: 1.12rem;
+}
+
+.card__text {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.card__link:hover .card__title {
+  color: var(--accent);
+}
+
+/* ---------- Статья / длинный текст ---------- */
+
+.prose {
+  max-width: 68ch;
+}
+
+.prose > * + * {
+  margin-top: 1.05em;
+}
+
+.prose h2 {
+  margin-top: 2.1em;
+  font-size: clamp(1.4rem, 2.5vw, 1.75rem);
+}
+
+.prose h3 {
+  margin-top: 1.5em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+.prose blockquote {
+  padding-left: 1.1rem;
+  font-size: 1.12rem;
+  border-left: 3px solid var(--accent);
+}
+
+.prose code {
+  padding: 0.1em 0.35em;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--soft);
+  border-radius: 4px;
+}
+
+/* ---------- Изображения с подписями ---------- */
+
+.figure {
+  margin: 0;
+}
+
+.figure img {
+  width: 100%;
+  border-radius: var(--radius);
+}
+
+.figure--small img {
+  max-width: 400px;
+}
+
+.figure figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+/* ---------- Живое демо задания ---------- */
+
+.demo {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.demo__frame {
+  display: block;
+  width: 100%;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.demo--css .demo__frame {
+  max-width: 260px;
+  height: 260px;
+}
+
+.demo--flex .demo__frame {
+  max-width: 280px;
+  height: 280px;
+}
+
+.demo__hint {
+  max-width: 52ch;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.prose .figure {
+  margin-block: 1.8rem;
+}
+
+/* ---------- Записи журнала ---------- */
+
+.note {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.note__meta {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.note h3 {
+  max-width: 28ch;
+  margin-top: 0.5rem;
+}
+
+.note h2 {
+  max-width: 28ch;
+  margin-top: 0.5rem;
+  font-size: 1.45rem;
+}
+
+.note h2 a,
+.note h3 a {
+  text-decoration: none;
+}
+
+.note h2 a:hover,
+.note h3 a:hover {
+  color: var(--accent);
+}
+
+.note p {
+  max-width: 60ch;
+  margin-top: 0.6rem;
+  color: var(--muted);
+}
+
+.note .link-arrow {
+  margin-top: 0.8rem;
+}
+
+/* ---------- Хлебные крошки ---------- */
+
+.breadcrumbs {
+  padding-block: 1.25rem;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.breadcrumbs li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.breadcrumbs li + li::before {
+  content: "/";
+  color: var(--line);
+}
+
+.breadcrumbs a {
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ---------- Теги ---------- */
+
+.tag {
+  display: inline-block;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.74rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+/* ---------- Страница задания ---------- */
+
+.task__section {
+  margin-top: 2.5rem;
+}
+
+.task__section > h2 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.4rem, 2.5vw, 1.75rem);
+}
+
+.task__foot {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Форма ---------- */
+
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 560px;
+  margin-top: 1.5rem;
+}
+
+.form__row {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.form input,
+.form textarea {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.form input:focus,
+.form textarea:focus {
+  border-color: var(--accent);
+}
+
+.form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.form__hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.form .button {
+  justify-self: start;
+}

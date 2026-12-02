@@ -1,0 +1,240 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кегль — дизайн в повседневной жизни</title>
+<meta name="description" content="«Кегль» — личный журнал о вывесках, упаковке, обложках и типографике. Здесь же собраны учебные работы и заметки о вёрстке.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body id="top" tabindex="-1">
+
+<a class="skip-link" href="#main">К содержанию</a>
+
+<header class="site-header">
+  <div class="container header__inner">
+    <a class="logo" href="index.html" aria-label="Кегль — на главную">
+      <span class="logo__mark" aria-hidden="true"><span></span></span>
+      <span class="logo__text">кегль</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="visually-hidden">Открыть меню</span>
+      <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Основная навигация">
+      <ul class="nav__list">
+        <li><a class="nav__link" href="journal.html">Журнал</a></li>
+        <li><a class="nav__link" href="works.html">Задания</a></li>
+        <li><a class="nav__link" href="coursework.html">Курсовая</a></li>
+        <li><a class="nav__link" href="about.html">О студии</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <div class="container">
+    <section class="hero hero--journal">
+      <div>
+        <p class="eyebrow">Типографика, цвет и композиция</p>
+        <h1 class="hero__title">Кегль<span class="hero__dot">.</span></h1>
+        <p class="hero__tagline">Дизайн в повседневной жизни</p>
+        <p class="hero__lead">Вывеска по дороге домой, коробка чая на полке, обложка, которую хочется взять в руки. В «Кегле» я разбираю знакомые вещи и замечаю, как цвет, шрифт и композиция помогают ими пользоваться.</p>
+        <div class="hero__actions">
+          <a class="button" href="journal.html">Читать журнал</a>
+          <a class="button button--ghost" href="works.html">Смотреть задания</a>
+          <a class="button button--ghost" href="about.html">О студии</a>
+        </div>
+        <dl class="hero__meta">
+          <div>
+            <dt>Заданий</dt>
+            <dd>03</dd>
+          </div>
+          <div>
+            <dt>Свободных слотов</dt>
+            <dd>03</dd>
+          </div>
+          <div>
+            <dt>Подход</dt>
+            <dd>HTML + CSS + JS</dd>
+          </div>
+        </dl>
+      </div>
+      <figure class="figure hero__image">
+        <img src="img/journal/photo-bakery.jpg" alt="Фасад пекарни в Тулузе с крупной надписью Boulangerie над входом." width="960" height="640" fetchpriority="high">
+        <figcaption>Вывеска пекарни — пример того, как одно слово обозначает место.</figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <section class="section">
+    <div class="container split">
+      <div class="section__head">
+        <p class="eyebrow">01 — О студии</p>
+        <h2>С чего начинается наблюдение</h2>
+      </div>
+      <div class="prose">
+        <p>Хорошо знакомый маршрут даёт много примеров. У пекарни нужно сразу узнать назначение места, на остановке — найти нужное направление, а на полке — различить похожие коробки. В каждом случае оформление помогает решить маленькую задачу до того, как мы успеваем её сформулировать.</p>
+        <p>Для разбора я обычно выбираю один предмет и задаю себе три вопроса. Что видно первым? Какие детали обнаруживаются только вблизи? Что изменится, если заменить один цвет или сделать надпись крупнее? Так наблюдение можно проверить на конкретном примере.</p>
+        <p><a class="link-arrow" href="about.html">Подробнее о студии →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head section__head--row">
+        <h2>Что замечаем каждый день</h2>
+        <a class="link-arrow" href="journal/dizayn-vokrug.html">Читать разбор</a>
+      </div>
+      <div class="figure-grid">
+        <figure class="figure hero__image">
+          <img src="img/journal/photo-tea.jpg" alt="Тёмные чайные жестянки с разноцветными этикетками на полках магазина." width="960" height="638" loading="lazy">
+          <figcaption><strong>Упаковка.</strong> Банки похожи по форме, а цвет этикеток помогает быстро различить сорта.</figcaption>
+        </figure>
+        <figure class="figure hero__image">
+          <img src="img/journal/photo-books.jpg" alt="Книги с разными обложками в витрине книжного магазина в Бате." width="960" height="641" loading="lazy">
+          <figcaption><strong>Обложка.</strong> У одних книг первым замечаешь название, у других — иллюстрацию.</figcaption>
+        </figure>
+        <figure class="figure hero__image">
+          <img src="img/journal/photo-signs.jpg" alt="Указатель музея со стрелкой и фигурой музыканта у старого маяка на Боркуме." width="960" height="640" loading="lazy">
+          <figcaption><strong>Навигация.</strong> На указателе музея крупное слово обозначает цель, стрелка показывает направление.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head section__head--row">
+        <div>
+          <p class="eyebrow">02 — Работы</p>
+          <h2>Три задания уже в каталоге</h2>
+        </div>
+        <a class="link-arrow" href="works.html">Все задания →</a>
+      </div>
+      <div class="works works--preview">
+        <article class="card">
+          <a class="card__link" href="tasks/01-css-drawing/index.html">
+            <div class="card__media">
+              <img src="img/works/01-css-drawing.png" alt="CSS-рисунок: динозавр на полосатой поляне." width="640" height="400" loading="lazy">
+            </div>
+            <div class="card__body">
+              <div class="card__meta"><span>Задание 01</span><span>CSS · Графика</span></div>
+              <h3 class="card__title">CSS-рисунок: динозавр</h3>
+              <p class="card__text">200×200 без единой картинки: блоки, градиенты, border и псевдоэлементы.</p>
+            </div>
+          </a>
+        </article>
+
+        <article class="card">
+          <a class="card__link" href="tasks/02-flexbox/index.html">
+            <div class="card__media">
+              <img src="img/works/02-flexbox.png" alt="Flexbox-ролик: принц и лягушка, три состояния сцены." width="640" height="400" loading="lazy">
+            </div>
+            <div class="card__body">
+              <div class="card__meta"><span>Задание 02</span><span>Flexbox · Анимация</span></div>
+              <h3 class="card__title">Flexbox-ролик: принц и лягушка</h3>
+              <p class="card__text">200×200, три состояния и ни одного скрипта: hover, active, keyframes.</p>
+            </div>
+          </a>
+        </article>
+
+        <article class="card">
+          <a class="card__link" href="tasks/03-dom-test/index.html">
+            <div class="card__media">
+              <img src="img/works/03-dom-test.svg" alt="Схема DOM-теста: блок вопроса с галочкой и ответы, уезжающие вниз." width="640" height="400" loading="lazy">
+            </div>
+            <div class="card__body">
+              <div class="card__meta"><span>Задание 03</span><span>DOM · Тест</span></div>
+              <h3 class="card__title">DOM-тест: ругательства</h3>
+              <p class="card__text">Массивы, случайный порядок, тряска при клике и блоки, уезжающие вниз.</p>
+            </div>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow">03 — Кроме заданий</p>
+        <h2>Как наблюдения переходят в практику</h2>
+      </div>
+      <div class="info-grid">
+        <article class="info-card">
+          <h3>Учусь</h3>
+          <p>Разбираю семантику, Grid, Flexbox и доступность. Те же принципы заметны на улице: указатель удобно найти, когда его место и назначение предсказуемы.</p>
+        </article>
+        <article class="info-card">
+          <h3>Собираю</h3>
+          <p>Пробую переносить наблюдения в учебные работы. Динозавр помогает разобраться с формами и слоями, ролик — с состояниями, а тест — с последовательностью действий.</p>
+        </article>
+        <article class="info-card">
+          <h3>Планирую</h3>
+          <p>Хочу продолжать журнал и сохранять разборы вместе с рабочими примерами. В каталоге есть место для новых заданий, а форма в разделе «О студии» подготовлена для серверного курса.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow">04 — Журнал</p>
+        <h2>О журнале и его устройстве</h2>
+      </div>
+      <article class="note">
+        <p class="note__meta">О проекте · 4 минуты чтения</p>
+        <h3><a href="journal/zachem-etot-sait.html">Зачем я собрал «Кегль»</a></h3>
+        <p>О названии, структуре и о том, как один сайт помогает не разбрасывать учебные работы по папкам.</p>
+        <a class="link-arrow" href="journal/zachem-etot-sait.html">Читать →</a>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<a class="back-to-top" href="#top" hidden>Наверх</a>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="logo logo--footer" href="index.html" aria-label="Кегль — на главную">
+          <span class="logo__mark" aria-hidden="true"><span></span></span>
+          <span class="logo__text">кегль</span>
+        </a>
+        <p>Журнал о повседневном дизайне. Учебные задания и курсовая.</p>
+      </div>
+      <nav class="footer__nav" aria-label="Разделы сайта">
+        <a href="works.html">Задания</a>
+        <a href="coursework.html">Курсовая</a>
+        <a href="journal.html">Журнал</a>
+        <a href="about.html">О студии</a>
+      </nav>
+      <div class="footer__links">
+        <a href="mailto:hello@example.com">hello@example.com</a>
+        <a href="https://github.com/">GitHub</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 «Кегль». Учебный проект.</span>
+      <span>Свёрстано на HTML и CSS.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/menu.js"></script>
+</body>
+</html>

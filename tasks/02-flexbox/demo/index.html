@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Анимированный ролик 200×200 — Вариант 3</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { padding: 40px; background: #eef1f6; }
+
+  /* ========= БАЗА: ролик 200×200 ========= */
+  .roll {
+    position: relative;
+    width: 200px; height: 200px;
+    border: 2px solid #101010;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    background: radial-gradient(circle at 62% 36%,
+                #fceafc 0%, #eba4ec 38%, #d678e2 68%, #c05fd6 100%);
+  }
+
+  /* ========= ПРИНЦ ========= */
+  .prince {
+    position: absolute;
+    left: 50%; bottom: 4px;
+    width: 82px; height: 162px;
+    transform: translateX(-50%);
+    transition: transform .9s ease-in-out;
+  }
+  /* на hover принц уезжает влево, освобождая место лягушке */
+  .roll:hover .prince { transform: translateX(calc(-50% - 30px)); }
+
+  .prince .body { position: absolute; bottom: 0; left: 0; width: 100%; }
+
+  /* голова отдельным слоем — для качания */
+  .head-wrap {
+    position: absolute;
+    top: -6px; left: 50%;
+    width: 46px; margin-left: -23px;
+    transform-origin: 50% 92%;   /* ось вращения — шея */
+  }
+  .head-wrap img { width: 100%; display: block; }
+
+  /* навели на принца — качает головой */
+  .roll:hover .prince:hover .head-wrap { animation: headShake .7s ease-in-out infinite; }
+  @keyframes headShake {
+    0%,100% { transform: rotate(0deg); }
+    25%     { transform: rotate(-9deg) translateX(-1px); }
+    75%     { transform: rotate(9deg)  translateX(1px); }
+  }
+
+  /* ========= ЛЯГУШКА ========= */
+  .frog {
+    position: absolute; bottom: 6px; right: 12px;
+    width: 62px;
+    opacity: 0;
+    transform: translateX(130px);          /* старт за правым краем */
+    transition: transform 1.6s ease-in-out, opacity .7s ease .15s;
+  }
+  .frog img { width: 100%; display: block; }
+  /* hover на ролик — лягушка появляется и плавно едет к принцу */
+  .roll:hover .frog { opacity: 1; transform: translateX(0); }
+  /* hover на лягушку — слегка прыгает */
+  .roll:hover .frog:hover img { animation: frogJump .55s ease-in-out infinite; }
+  /* нажатие — лягушка исчезает */
+  .roll:active .frog {
+    opacity: 0; transform: scale(.25);
+    transition: transform .3s ease, opacity .25s ease;
+  }
+  @keyframes frogJump {
+    0%,100% { transform: translateY(0)     scale(1,1); }
+    45%     { transform: translateY(-13px) scale(.96,1.05); }
+  }
+
+  /* ========= ПРИНЦЕССА ========= */
+  .princess {
+    position: absolute; bottom: 4px; right: 4px;
+    width: 94px;
+    opacity: 0;
+    transform: scale(.3);                  /* размер лягушки */
+    transform-origin: 50% 100%;
+    transition: transform .9s cubic-bezier(.34,1.35,.64,1), opacity .9s ease;
+    pointer-events: none;
+  }
+  .princess img { width: 100%; display: block; }
+  /* нажатие — вырастает из лягушки и проявляет прозрачность */
+  .roll:active .princess { opacity: 1; transform: scale(1); }
+
+  /* ========= НАДПИСИ (flex-блок) ========= */
+  .caption {
+    position: absolute; top: 6px; right: 6px;
+    display: flex; justify-content: flex-end; align-items: flex-start;
+    pointer-events: none;
+  }
+  .caption span {
+    font-family: "Comic Sans MS", cursive;
+    font-size: 15px; line-height: 1.1; text-align: right;
+  }
+  .cap-hover  { opacity: 0; color: #222; transition: opacity .4s ease .5s; }
+  .roll:hover  .cap-hover { opacity: 1; }
+  .roll:active .cap-hover { opacity: 0; transition: opacity .15s; }
+
+  .cap-active {
+    position: absolute; right: 2px; top: 2px;
+    opacity: 0;
+    transform: rotate(-16deg);
+    color: #4b2a10;
+  }
+  /* последнее состояние: flex-надпись проявляется с эффектом сепии */
+  .roll:active .cap-active { animation: sepiaIn .9s ease forwards; }
+  @keyframes sepiaIn {
+    from { opacity: 0; filter: sepia(0); }
+    to   { opacity: 1; filter: sepia(1); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="roll">
+    <div class="prince">
+      <img class="body" src="img/prince.png" alt="">
+      <div class="head-wrap"><img src="img/head.png" alt=""></div>
+    </div>
+    <div class="frog"><img src="img/frog.png" alt=""></div>
+    <div class="princess"><img src="img/princess.png" alt=""></div>
+    <div class="caption">
+      <span class="cap-hover">Ты кто?</span>
+      <span class="cap-active">Я принцесса!</span>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,392 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #e8e8e8;
+}
+
+/* Холст */
+.canvas {
+  width: 200px;
+  height: 200px;
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #ccc;
+  overflow: hidden;
+}
+
+/* Пол в жёлто-оранжевую полоску */
+.floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 50px;
+  background: repeating-linear-gradient(
+    90deg,
+    #e59f13,
+    #e59f13 12.5px,
+    #ffde17 12.5px,
+    #ffde17 25px
+  );
+  z-index: 1;
+}
+
+/* === 3 ТРАВИНКИ === */
+
+.grass {
+  position: absolute;
+  bottom: 50px;
+  background: transparent;
+  border-style: solid;
+  border-color: #1ecb22;
+  z-index: 2;
+}
+
+/* Левая травинка */
+.grass-1 {
+  right: 32px;
+  width: 30px;
+  height: 52px;
+  border-width: 2px 0 0 5px;
+  border-top-left-radius: 100%;
+  transform-origin: bottom right;
+}
+
+/* Средняя травинка */
+.grass-2 {
+  right: 10px;
+  width: 28px;
+  height: 56px;
+  border-width: 2px 0 0 4.5px;
+  border-top-left-radius: 100%;
+  transform-origin: bottom center;
+}
+
+/* Правая травинка*/
+.grass-3 {
+  right: 6px;
+  width: 32px;
+  height: 48px;
+  border-width: 2px 5px 0 0;
+  border-top-right-radius: 100%;
+  transform-origin: bottom left;
+}
+
+/* === ВЕТКА И ЛИСТЬЯ === */
+
+
+
+/* Базовая форма листа */
+.leaf {
+  position: absolute;
+  width: 28px;
+  height: 10px;
+  background-color: #00e010;
+  border-radius: 0 100% 0 100%; 
+  z-index: 2;
+}
+
+/* Верхний левый лист */
+.leaf-1 {
+  top: 10px;
+  right: 45px;
+  transform: rotate(-15deg);
+}
+
+/* Правый верхний лист */
+.leaf-2 {
+  top: 8px;
+  right: 2px;
+  transform: rotate(35deg);
+}
+
+/* Нижний правый лист */
+.leaf-3 {
+  top: 30px;
+  right: 23px;
+  transform: rotate(45deg);
+}
+
+/* Коричневая дуга ветки */
+.branch {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  width: 50px;
+  height: 30px;
+  border-top: 4px solid #6c2b18;
+  border-radius: 50%;
+  transform: rotate(-400deg);
+  z-index: 2;
+}
+
+/* === ТЕЛО И НОГИ ДИНОЗАВРА === */
+
+/* Ноги */
+.dino-leg {
+  position: absolute;
+  bottom: 47px; /* Стоят прямо на линии пола */
+  width: 9px;
+  height: 35px;
+  background-color: #4b8b14;
+  z-index: 2;
+}
+
+/* Стопы ног */
+.dino-leg::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  width: 15px;
+  height: 6px;
+  background-color: #4b8b14;
+  border-radius: 4px;
+}
+
+.leg-left {
+ 
+  left: 35px;
+  transform: rotate(5deg);
+}
+
+.leg-right {
+   background-color: #335d0e;
+  left: 47px;
+  transform: rotate(5deg);
+}
+
+/* тело */
+.dino-body {
+  position: absolute;
+  left: 20px;
+  bottom: 56px;
+  width: 58px;
+  height: 50px; 
+  border-radius: 50%;
+  background: radial-gradient(circle at 75% 65%, #dbfeb4 0%, #487316 100%);
+  z-index: 3;
+}
+
+/* Правая нога */
+.leg-right,
+.leg-right::after {
+  background-color: #2f590b;
+  z-index: 1; 
+}
+
+/* Выпуклость на конце стопы, выступающая вверх */
+.dino-leg::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 8.7px; 
+  width: 10.1607px;
+  height: 8px;
+  background-color: inherit; 
+  border-radius: 3px 3px 1px 0;
+  z-index: 1;
+}
+
+
+/* === ХВОСТ, ШЕЯ И ГОЛОВА === */
+
+/* Изогнутый хвост */
+.dino-tail {
+  position: absolute;
+  left: 18px;
+  bottom: 68px;
+  width: 50px;
+  height: 85px; 
+  border-radius: 50%;
+  box-shadow: -8px 10px 0 0 #5f8f1a; 
+  transform: rotate(-25deg);
+  z-index: 2;
+}
+
+/* Вытянутая шея */
+.dino-neck {
+  position: absolute;
+  left: 56px;
+  bottom: 82px;
+  width: 22px;
+  height: 38px;
+  background-color: #8ab25e;
+  transform: rotate(25deg);
+  z-index: 2; 
+}
+
+/* Овальная голова */
+.dino-head {
+  position: absolute;
+  left: 64px;
+  bottom: 106px;
+  width: 40px;
+  height: 34px;
+  background-color: #8ab25e;
+  border-radius: 45% 55% 55% 45%; 
+  transform: rotate(10deg);
+  z-index: 4; 
+}
+
+
+/* === РУЧКИ === */
+
+.dino-arm {
+  position: absolute;
+  width: 14px;
+  height: 7px;
+  border-radius: 4px;
+}
+
+/* Предплечье  */
+.dino-arm::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0; 
+  width: 7px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+/* Задняя ручка (темная) */
+.dino-arm-back {
+  left: 73px;
+  bottom: 80px; 
+  background-color: #2f590b;
+  z-index: 1;
+  transform: rotate(-20deg);
+}
+.dino-arm-back::after {
+  background-color: #2f590b;
+}
+
+/* Передняя ручка (светлая) */
+.dino-arm-front {
+  left: 60px; 
+  bottom: 80px; 
+  background-color: #4b8b14;
+  z-index: 4;
+  transform: rotate(-10deg); 
+}
+.dino-arm-front::after {
+  background-color: #4b8b14;
+}
+
+/* === ЛИЦО ДИНОЗАВРА === */
+
+.antenna {
+  position: absolute;
+  width: 2px;
+  height: 12px;
+  background-color: #8ab25e;
+  z-index: 3;
+}
+.antenna-left {
+  left: 77px;
+  bottom: 139px;
+  transform: rotate(-15deg);
+}
+.antenna-right {
+  left: 85px;
+  bottom: 139px;
+  transform: rotate(15deg);
+}
+
+/* Глаза: чёрные с белыми зрачками */
+.eye {
+  position: absolute;
+  width: 7px;
+  height: 11px;
+  background-color: #000000; 
+  border-radius: 50%;
+  z-index: 5;
+}
+.eye-left {
+  left: 77px;
+  bottom: 118px;
+}
+.eye-right {
+  left: 89px;
+  bottom: 120px;
+}
+
+/* глаза */
+.eye::before {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 2px;
+  width: 3px;
+  height: 5px;
+  background-color: #ffffff; 
+  border-radius: 50%;
+}
+.eye::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 3px;
+  width: 1px;
+  height: 1px;
+  background-color: #ffffff;
+  border-radius: 50%;
+}
+
+/* Нос  */
+.nostril {
+  position: absolute;
+  width: 2px;
+  height: 3px;
+  background-color: #000000;
+  border-radius: 50%;
+  z-index: 5;
+}
+.nostril-left {
+  left: 87px;   
+  bottom: 113px;
+}
+.nostril-right {
+  left: 93px; 
+  bottom: 115px;
+}
+
+/* Зубы  */
+.tooth {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 5px solid #ffde17;
+  z-index: 5;
+}
+.tooth-1 {
+  left: 77px;
+  bottom: 104px;
+  transform: rotate(20deg);
+}
+.tooth-2 {
+  left: 84px;
+  bottom: 103px;
+  transform: rotate(0deg);
+}
+.tooth-3 {
+  left: 91px;
+  bottom: 103.5px;
+  transform: rotate(-10deg);
+}
+.tooth-4 {
+  left: 96px;
+  bottom: 107px;
+  transform: rotate(80deg);
+}

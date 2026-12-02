@@ -1,0 +1,105 @@
+<!-- tasks/03-dom-test/demo/index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демонстрация — DOM-тест: ругательства · Кегль</title>
+<meta name="description" content="Отдельная страница демонстрации задания 03: тест из пяти вопросов со случайным порядком и статистикой.">
+<link rel="stylesheet" href="../../../css/base.css">
+<link rel="stylesheet" href="../../../css/layout.css">
+<link rel="stylesheet" href="../../../css/components.css">
+<link rel="stylesheet" href="../../../css/pages.css">
+<link rel="stylesheet" href="quiz.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">К содержанию</a>
+
+<header class="site-header">
+ 
+</header>
+
+<main id="main">
+  <div class="container">
+
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="../../../index.html">Главная</a></li>
+        <li><a href="../../../works.html">Задания</a></li>
+        <li><a href="../index.html">Задание 03</a></li>
+        <li aria-current="page">Демонстрация</li>
+      </ol>
+    </nav>
+
+    <article class="task">
+      <header class="task__head">
+        <p class="eyebrow">Демонстрация · Задание 03</p>
+        <h1>Тест: ругательства</h1>
+        <p class="lead">Вариант 2 практики «DOM-тест». </p>
+      </header>
+
+      <section class="task__section">
+        <h2>Тест</h2>
+        <div class="quiz">
+          <div class="quiz__bar">
+            <span class="quiz__counter" id="counter">Вопрос 1 из 5</span>
+            <button class="button button--small button--ghost" type="button" id="restart">Начать заново</button>
+          </div>
+          <div class="quiz__progress"><i id="progress"></i></div>
+
+          <p class="quiz__end" id="end" hidden>Вопросы закончились</p>
+
+          <div class="quiz__stage" id="stage" aria-live="polite"></div>
+
+          <div class="quiz__result" id="result" hidden>
+            <p class="quiz__score" id="score"></p>
+            <p class="quiz__hint">Нажмите на любой пройденный вопрос выше — откроется его правильный ответ. У остальных вопросов он в это время скрыт.</p>
+            <button class="button button--small" type="button" id="restartAgain">Пройти ещё раз</button>
+          </div>
+        </div>
+        <p class="demo__hint mt-1">Клавиатура: Tab — переход по вариантам, Enter или пробел — выбор. После финала вопросы открываются с клавиатуры так же, как мышью.</p>
+      </section>
+
+      <footer class="task__foot">
+        <a class="link-arrow" href="../index.html">← К заданию</a>
+      </footer>
+    </article>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="logo logo--footer" href="../../../index.html" aria-label="Кегль — на главную">
+          <span class="logo__mark" aria-hidden="true"><span></span></span>
+          <span class="logo__text">кегль</span>
+        </a>
+        <p>Учебная студия вёрстки. Задания, курсовая и заметки о типографике.</p>
+      </div>
+      <nav class="footer__nav" aria-label="Разделы сайта">
+        <a href="../../../works.html">Задания</a>
+        <a href="../../../coursework.html">Курсовая</a>
+        <a href="../../../journal.html">Журнал</a>
+        <a href="../../../about.html">О студии</a>
+      </nav>
+      <div class="footer__links">
+        <a href="mailto:hello@example.com">hello@example.com</a>
+        <a href="https://github.com/">GitHub</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 «Кегль». Учебный проект.</span>
+      <span>Свёрстано на HTML и CSS.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../../js/menu.js"></script>
+<script src="questions.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>

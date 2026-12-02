@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сетка, которая дышит — Кегль</title>
+  <meta name="description" content="Как настроить вертикальный ритм страницы: базовая линия, колонки, поля и проверка отступов на практике.">
+  <meta name="theme-color" content="#faf9f6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body id="top" tabindex="-1">
+  <a class="skip-link" href="#main">К содержанию</a>
+
+  <header class="site-header">
+    <div class="container header__inner">
+      <a class="logo" href="../index.html" aria-label="Кегль — на главную">
+        <span class="logo__mark" aria-hidden="true"><span></span></span>
+        <span class="logo__text">кегль</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="visually-hidden">Открыть меню</span>
+      </button>
+
+      <nav class="nav" id="site-nav" aria-label="Основная навигация">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="../journal.html" aria-current="page">Журнал</a></li>
+          <li><a class="nav__link" href="../works.html">Задания</a></li>
+          <li><a class="nav__link" href="../coursework.html">Курсовая</a></li>
+          <li><a class="nav__link" href="../about.html">О студии</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <ol>
+          <li><a href="../index.html">Главная</a></li>
+          <li><a href="../journal.html">Журнал</a></li>
+          <li><span aria-current="page">Сетка, которая дышит</span></li>
+        </ol>
+      </nav>
+
+      <article class="article">
+        <header class="article__head">
+          <p class="eyebrow">Сетка · 6 минут чтения</p>
+          <h1>Сетка, которая дышит: как настроить вертикальный ритм</h1>
+          <p class="article__lead">Почему одинаковые отступы не работают, что такое кратность строке и как проверить ритм без линейки.</p>
+          <p class="article__meta">5 ноября 2026 · Иллюстрации — схемы студии</p>
+        </header>
+
+        <div class="prose">
+          <p>Вёрстка начинается не с колонок, а со строки. Пока строка не села на своё место, любая сетка остаётся картинкой: блоки выглядят ровно, но текст в них «дышит» неровно. Вертикальный ритм — это договор между всеми элементами страницы о том, где начинается следующая строка.</p>
+
+          <h2>Сначала строка, потом отступ</h2>
+          <p>Возьмите основной текст: кегль 17 px, межстрочный интервал 1,65. Шаг строки получается около 28 px. Дальше все вертикальные расстояния — между абзацами, заголовком и картинкой — должны быть кратны этому шагу или его половине. Тогда при чтении не возникает ощущения, что блоки «прыгают».</p>
+          <p>На практике это выглядит так: отступ после абзаца — 28 px, перед заголовком — 56, после заголовка — 14. Последнее значение вдвое меньше строки, но оно всё равно связано с ритмом: заголовок визуально «прижимается» к своему тексту, а не отрывается от него.</p>
+
+          <figure class="figure">
+            <img src="../img/journal/setka-02.png" alt="Схема базовой линии: горизонтальные линии, блоки текста и акцентная линия с подписью 24 px" width="1200" height="750">
+            <figcaption>Базовая линия: строки текста и отступы кратны одному шагу. Акцентная линия отмечает начало нового блока.</figcaption>
+          </figure>
+
+          <h2>Колонки и воздух</h2>
+          <p>Горизонтальная сетка нужна не для того, чтобы заполнить каждый столбец. Её задача — задать направляющие, по которым выравниваются заголовки, текст и изображения. На этом сайте контентная область — 1020 px, двенадцать колонок по 74 px и промежутки по 24 px.</p>
+          <p>Текст занимает восемь колонок из двенадцати: строка получается около 68 символов. Это не случайное число: при такой длине глаз уверенно находит начало следующей строки. Изображения и цитаты могут выходить шире текста, но их края совпадают с направляющими сетки.</p>
+          <p>Воздух вокруг блока важнее, чем воздух внутри. Поэтому расстояние между секциями — 64 px, а внутри карточки — 16. Если сделать наоборот, страница станет рыхлой: много пространства там, где его не нужно, и тесно там, где читатель хочет передышки.</p>
+
+          <figure class="figure">
+            <img src="../img/journal/setka-01.png" alt="Схема двенадцатиколоночной сетки с выделенными средними колонками и размером контента 1020 пикселей" width="1200" height="750">
+            <figcaption>Двенадцать колонок и промежуток 24 px. Основной текст занимает восемь колонок, схемы могут выходить шире.</figcaption>
+          </figure>
+
+          <h2>Поля и зеркало</h2>
+          <p>На развороте поля — не пустое место, а часть композиции. Внутреннее поле уже внешнего, потому что у корешка текст не должен «проваливаться». На веб-странице это правило превращается в асимметричные отступы: слева и справа контейнер ограничен, а внутри текстовой колонки воздух распределён неравномерно.</p>
+          <p>Для одностраничного сайта достаточно одного внешнего поля и контейнера с максимальной шириной. Главное — не прижимать текст к краю на мобильном: минимальный отступ 16 px, а лучше 20–24 px. Это заметно влияет на ощущение аккуратности.</p>
+
+          <figure class="figure">
+            <img src="../img/journal/setka-04.png" alt="Схема разворота: две страницы, поля, колонки текста и красные линии, отмечающие границы полей" width="1200" height="750">
+            <figcaption>Поля и зеркало: внешнее поле шире внутреннего, текст не подходит к самому краю.</figcaption>
+          </figure>
+
+          <h2>Шкала заголовков</h2>
+          <p>Заголовки не обязаны попадать в базовую линию построчно — у них другой кегль. Но их внешние отступы должны быть кратны строке. Тогда после заголовка абзац начинается там, где ожидает глаз, и переход не выглядит случайным.</p>
+          <p>Достаточно четырёх ступеней: 20, 32, 48 и 72 px. Промежуточные значения почти никогда не нужны: они усложняют систему и создают ощущение «почти такого же, но другого» размера. На мобильном верхняя ступень заменяется на 40 px через <code>clamp()</code>.</p>
+
+          <figure class="figure">
+            <img src="../img/journal/setka-03.png" alt="Типографическая шкала: четыре размера Aa с подписями 72, 48, 32 и 20 пикселей на оранжевом фоне" width="1200" height="750">
+            <figcaption>Четыре ступени шкалы с шагом около 1,25. Этого хватает для иерархии без десятка промежуточных размеров.</figcaption>
+          </figure>
+
+          <h2>Что запомнить</h2>
+          <ul>
+            <li>Сначала определите шаг строки, потом считайте отступы.</li>
+            <li>Держите вертикальные расстояния кратными шагу или его половине.</li>
+            <li>Ограничивайте длину строки до 60–70 символов.</li>
+            <li>Проверяйте сетку наложением, а не на глаз.</li>
+            <li>Уменьшайте количество размеров и цветов, а не увеличивайте.</li>
+          </ul>
+          <p>Ритм не виден на скриншоте, но он чувствуется при чтении. Когда система задана, страница выглядит собранной даже без декоративных эффектов — и именно это остаётся в ощущении от сайта.</p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <a class="back-to-top" href="#top" hidden>Наверх</a>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="logo logo--footer" href="../index.html" aria-label="Кегль — на главную">
+          <span class="logo__mark" aria-hidden="true"><span></span></span>
+          <span class="logo__text">кегль</span>
+        </a>
+        <p>Журнал о повседневном дизайне. Учебные задания и курсовая.</p>
+      </div>
+
+      <nav class="footer__nav" aria-label="Навигация в подвале">
+        <a href="../works.html">Задания</a>
+        <a href="../coursework.html">Курсовая</a>
+        <a href="../journal.html">Журнал</a>
+        <a href="../about.html">О студии</a>
+      </nav>
+
+      <div class="footer__links">
+        <a href="mailto:hello@example.com">hello@example.com</a>
+        <a href="https://github.com/">GitHub</a>
+      </div>
+    </div>
+
+    <div class="container footer__bottom">
+      <p>© 2026 «Кегль». Учебный проект.</p>
+      <p>Свёрстано на HTML и CSS.</p>
+    </div>
+  </footer>
+
+  <script src="../js/menu.js" defer></script>
+</body>
+</html>

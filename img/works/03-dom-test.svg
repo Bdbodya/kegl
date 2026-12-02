@@ -1,0 +1,54 @@
+<!-- img/works/03-dom-test.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Схема теста: вопрос с зелёной галочкой и ответы, уезжающие вниз">
+  <defs>
+    <clipPath id="qcard-clip"><rect x="40" y="88" width="560" height="100" rx="10"/></clipPath>
+  </defs>
+
+  <rect width="640" height="400" fill="#f0ece4"/>
+
+  <!-- строка состояния -->
+  <rect x="40" y="34" width="104" height="8" rx="4" fill="#cdc5b6"/>
+  <rect x="472" y="26" width="128" height="24" rx="8" fill="#faf9f6" stroke="#e6e2da"/>
+  <rect x="492" y="35" width="88" height="6" rx="3" fill="#cdc5b6"/>
+
+  <!-- прогресс -->
+  <rect x="40" y="62" width="560" height="4" rx="2" fill="#e6e2da"/>
+  <rect x="40" y="62" width="336" height="4" rx="2" fill="#c2410c"/>
+
+  <!-- блок вопроса -->
+  <rect x="40" y="88" width="560" height="100" rx="10" fill="#ffffff" stroke="#e6e2da"/>
+  <g clip-path="url(#qcard-clip)"><rect x="40" y="88" width="3" height="100" fill="#c2410c"/></g>
+  <rect x="64" y="106" width="72" height="7" rx="3.5" fill="#c2410c" opacity="0.55"/>
+  <rect x="64" y="126" width="300" height="11" rx="5.5" fill="#171717"/>
+  <rect x="64" y="148" width="212" height="11" rx="5.5" fill="#171717" opacity="0.28"/>
+  <circle cx="566" cy="118" r="13" fill="#eff5f0" stroke="#2f7d4f" stroke-width="1.5"/>
+  <path d="M560 118l4.5 4.5 8-9" fill="none" stroke="#2f7d4f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ответы: первый верный, остальные уезжают вниз -->
+  <rect x="40" y="206" width="176" height="76" rx="8" fill="#eff5f0" stroke="#2f7d4f"/>
+  <rect x="56" y="228" width="120" height="9" rx="4.5" fill="#171717" opacity="0.8"/>
+  <rect x="56" y="248" width="84" height="9" rx="4.5" fill="#171717" opacity="0.3"/>
+
+  <rect x="248" y="200" width="44" height="3" rx="1.5" fill="#cdc5b6"/>
+  <rect x="300" y="200" width="24" height="3" rx="1.5" fill="#cdc5b6"/>
+  <g opacity="0.6">
+    <rect x="232" y="224" width="176" height="76" rx="8" fill="#ffffff" stroke="#e6e2da"/>
+    <rect x="248" y="246" width="112" height="9" rx="4.5" fill="#171717" opacity="0.5"/>
+    <rect x="248" y="266" width="72" height="9" rx="4.5" fill="#171717" opacity="0.22"/>
+  </g>
+
+  <rect x="440" y="212" width="44" height="3" rx="1.5" fill="#cdc5b6"/>
+  <rect x="492" y="212" width="24" height="3" rx="1.5" fill="#cdc5b6"/>
+  <g opacity="0.38">
+    <rect x="424" y="242" width="176" height="76" rx="8" fill="#ffffff" stroke="#e6e2da"/>
+    <rect x="440" y="264" width="104" height="9" rx="4.5" fill="#171717" opacity="0.5"/>
+    <rect x="440" y="284" width="64" height="9" rx="4.5" fill="#171717" opacity="0.22"/>
+  </g>
+
+  <!-- свёрнутый пройденный вопрос -->
+  <rect x="40" y="336" width="560" height="40" rx="10" fill="#faf9f6" stroke="#e6e2da"/>
+  <circle cx="66" cy="356" r="10" fill="#fbf1ef" stroke="#b3261e" stroke-width="1.4"/>
+  <path d="M62 352l8 8M70 352l-8 8" fill="none" stroke="#b3261e" stroke-width="2" stroke-linecap="round"/>
+  <rect x="90" y="352" width="188" height="8" rx="4" fill="#171717" opacity="0.5"/>
+  <rect x="496" y="352" width="80" height="8" rx="4" fill="#c2410c" opacity="0.6"/>
+</svg>

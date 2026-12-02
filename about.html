@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>О студии — Кегль</title>
+  <meta name="description" content="О студии «Кегль»: учебный проект курса вёрстки, две готовые работы, инструменты, планы и контакты.">
+  <meta name="theme-color" content="#faf9f6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body id="top" tabindex="-1">
+  <a class="skip-link" href="#main">К содержанию</a>
+
+  <header class="site-header">
+    <div class="container header__inner">
+      <a class="logo" href="index.html" aria-label="Кегль — на главную">
+        <span class="logo__mark" aria-hidden="true"><span></span></span>
+        <span class="logo__text">кегль</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="visually-hidden">Открыть меню</span>
+      </button>
+
+      <nav class="nav" id="site-nav" aria-label="Основная навигация">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="journal.html">Журнал</a></li>
+          <li><a class="nav__link" href="works.html">Задания</a></li>
+          <li><a class="nav__link" href="coursework.html">Курсовая</a></li>
+          <li><a class="nav__link" href="about.html" aria-current="page">О студии</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <header class="page-head">
+        <p class="eyebrow">О студии</p>
+        <h1>Небольшой проект о буквах и сетке</h1>
+        <p class="lead">«Кегль» — личный журнал о том, как шрифт, цвет и композиция помогают понимать повседневные вещи: читать вывеску, отличать упаковки и выбирать книгу. Сайт вырос из учебной практики, поэтому задания по вёрстке и будущая курсовая собраны в отдельных разделах.</p>
+      </header>
+
+      <div class="about">
+        <figure class="figure about__figure">
+          <img src="img/about/portrait.png" alt="Постер студии: оранжевый фон, большая белая буква К и подпись «Учебная студия вёрстки»" width="900" height="1125">
+          <figcaption>Знак студии в большом размере.</figcaption>
+        </figure>
+
+        <div class="prose">
+          <p>Я учусь верстать и собираю то, что делаю на курсе, в одном месте. Сейчас в каталоге CSS-рисунок с динозавром, Flexbox-ролик с принцем и лягушкой и тест на JavaScript. Остальные работы появятся по мере программы — для них подготовлены слоты.</p>
+          <p>Название отсылает к типографике: кегль — это размер шрифта, с которого начинается любая страница. Мне нравится, что за простым словом стоит целая система: строка, интерлиньяж, отступ, ритм.</p>
+          <p>Мне интересен дизайн, который держится на структуре, а не на декоративных эффектах. Поэтому на сайте один шрифт, четыре цвета и почти нет движения — только там, где оно помогает понять интерфейс.</p>
+
+          <h2>Как я выбираю примеры</h2>
+          <p>Обычно начинаю с конкретной ситуации: найти нужную дверь, отличить один сорт чая от другого или понять по обложке, чего ждать от книги. Из нескольких похожих предметов выбираю тот, на котором хорошо видно одно решение. Например, на вывеске это контраст букв с фасадом, а на коробке — расположение названия и сорта. Так получается рассказать о приёме и показать, где он работает.</p>
+          <p>По такому же принципу устроены разборы учебных работ. Можно открыть демо, попробовать действие самому, затем вернуться к описанию и понять, каким свойством CSS или приёмом работы с DOM сделан результат.</p>
+
+          
+
+          <h2>Инструменты</h2>
+          <p>Ничего экзотического: редактор, браузер и немного терпения.</p>
+          <ul class="skills">
+            <li class="tag">HTML</li>
+            <li class="tag">CSS</li>
+            <li class="tag">Grid</li>
+            <li class="tag">Flexbox</li>
+            <li class="tag">VS Code</li>
+            <li class="tag">Chrome DevTools</li>
+            <li class="tag">Figma</li>
+            <li class="tag">Git</li>
+          </ul>
+
+          <h2>Планы</h2>
+          <ul>
+            <li>Добавить остальные задания курса в свободные слоты.</li>
+            <li>Продолжить работу с JavaScript и интерактивными компонентами.</li>
+            <li>Подключить серверную часть и настоящую отправку формы.</li>
+            <li>Подготовить новые разборы о городских надписях, упаковке и книжных обложках.</li>
+          </ul>
+
+          <h2>Контакты</h2>
+          <p>Здесь собраны ссылки для примера. Рабочие контакты и адрес репозитория будут добавлены перед публикацией.</p>
+          <div class="contact-list">
+            <a href="mailto:hello@example.com">hello@example.com</a>
+            <a href="https://github.com/">github.com</a>
+            <a href="https://t.me/">telegram</a>
+          </div>
+
+          <h2>Написать</h2>
+          <p>Форма пока демонстрационная: данные никуда не уходят. В курсе серверного программирования она получит обработчик и настоящую отправку.</p>
+          <form class="form" id="contact-form" action="#" method="post">
+            <div class="form__row">
+              <label for="contact-name">Имя</label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="form__row">
+              <label for="contact-email">Почта</label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <div class="form__row">
+              <label for="contact-message">Сообщение</label>
+              <textarea id="contact-message" name="message" rows="4"></textarea>
+            </div>
+            <button class="button" type="submit" disabled>Проверить форму</button>
+            <p class="form__status" role="status"></p>
+          </form>
+        </div>
+      </div>
+      <section class="editorial-intro" aria-labelledby="about-examples">
+        <h2 id="about-examples">Примеры для журнала</h2>
+        <p><a href="journal/dizayn-vokrug.html#photo-credits">Авторы и источники фотографий</a></p>
+        <div class="figure-grid">
+          <figure class="figure hero__image">
+            <img src="img/journal/photo-bakery.jpg" alt="Фасад пекарни в Тулузе с крупной надписью Boulangerie над входом." width="960" height="640" loading="lazy">
+            <figcaption>Белая надпись над входом заметна на фоне красного кирпича.</figcaption>
+          </figure>
+          <figure class="figure hero__image">
+            <img src="img/journal/photo-tea.jpg" alt="Тёмные чайные жестянки с разноцветными этикетками на полках магазина." width="960" height="638" loading="lazy">
+            <figcaption>Банки похожи по форме, а цвет и подписи на этикетках помогают различить сорта.</figcaption>
+          </figure>
+          <figure class="figure hero__image">
+            <img src="img/journal/photo-books.jpg" alt="Книги с разными обложками в витрине книжного магазина в Бате." width="960" height="641" loading="lazy">
+            <figcaption>В витрине обложки привлекают внимание разными способами: размером букв, цветом и иллюстрацией.</figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <a class="back-to-top" href="#top" hidden>Наверх</a>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="logo logo--footer" href="index.html" aria-label="Кегль — на главную">
+          <span class="logo__mark" aria-hidden="true"><span></span></span>
+          <span class="logo__text">кегль</span>
+        </a>
+        <p>Журнал о повседневном дизайне. Учебные задания и курсовая.</p>
+      </div>
+
+      <nav class="footer__nav" aria-label="Навигация в подвале">
+        <a href="works.html">Задания</a>
+        <a href="coursework.html">Курсовая</a>
+        <a href="journal.html">Журнал</a>
+        <a href="about.html">О студии</a>
+      </nav>
+
+      <div class="footer__links">
+        <a href="mailto:hello@example.com">hello@example.com</a>
+        <a href="https://github.com/">GitHub</a>
+      </div>
+    </div>
+
+    <div class="container footer__bottom">
+      <p>© 2026 «Кегль». Учебный проект.</p>
+      <p>Свёрстано на HTML и CSS.</p>
+    </div>
+  </footer>
+
+  <script src="js/menu.js" defer></script>
+  <script src="js/contact-form.js" defer></script>
+</body>
+</html>

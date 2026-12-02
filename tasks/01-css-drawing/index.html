@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Задание 01 — CSS-рисунок: динозавр · Кегль</title>
+  <meta name="description" content="Задание 01: рисунок динозавра 200×200 только средствами CSS — блоки, градиенты, border и псевдоэлементы.">
+  <meta name="theme-color" content="#faf9f6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/pages.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body id="top" tabindex="-1">
+  <a class="skip-link" href="#main">К содержанию</a>
+
+  <header class="site-header">
+    <div class="container header__inner">
+      <a class="logo" href="../../index.html" aria-label="Кегль — на главную">
+        <span class="logo__mark" aria-hidden="true"><span></span></span>
+        <span class="logo__text">кегль</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="visually-hidden">Открыть меню</span>
+      </button>
+
+      <nav class="nav" id="site-nav" aria-label="Основная навигация">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="../../journal.html">Журнал</a></li>
+          <li><a class="nav__link" href="../../works.html" aria-current="page">Задания</a></li>
+          <li><a class="nav__link" href="../../coursework.html">Курсовая</a></li>
+          <li><a class="nav__link" href="../../about.html">О студии</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <ol>
+          <li><a href="../../index.html">Главная</a></li>
+          <li><a href="../../works.html">Задания</a></li>
+          <li><span aria-current="page">Задание 01</span></li>
+        </ol>
+      </nav>
+
+      <article class="task">
+        <header class="task__head">
+          <p class="eyebrow">Задание 01 · CSS · Графика</p>
+          <h1>CSS-рисунок: динозавр</h1>
+          <p class="lead">Рисунок 200×200 без единой картинки: только блоки, градиенты и border. Вариант 1 из практики «Рисунок CSS».</p>
+          <div class="task__meta">
+            <span class="tag">CSS</span>
+            <span class="tag">Градиенты</span>
+            <span class="tag">Фигуры</span>
+          </div>
+        </header>
+
+        <section class="task__section" aria-labelledby="task-goal">
+          <h2 id="task-goal">Задача</h2>
+          <div class="prose">
+            <p>Создать рисунок 200×200 с помощью стилевой таблицы: динозавр на полосатой поляне, ветка с листьями и трава. Изображения использовать нельзя — только CSS. Готовый рисунок нужно разместить в части Content страницы сайта.</p>
+            <p>Ограничения: фиксированный холст, никакой табличной вёрстки, все элементы — обычные <code>div</code> и псевдоэлементы.</p>
+          </div>
+        </section>
+
+        <section class="task__section" aria-labelledby="task-demo">
+          <h2 id="task-demo">Демонстрация</h2>
+          <div class="demo demo--css">
+            <iframe class="demo__frame" src="demo/index.html" title="CSS-рисунок: динозавр на поляне" width="260" height="260" loading="lazy"></iframe>
+            <p class="demo__hint">Рисунок живёт в отдельном файле <code>demo/pic.css</code>. Внутри — 200×200 пикселей и ни одного <code>img</code>.</p>
+            <p><a class="link-arrow" href="demo/index.html">Открыть демо отдельно →</a></p>
+          </div>
+        </section>
+
+        <section class="task__section" aria-labelledby="task-solution">
+          <h2 id="task-solution">Решение</h2>
+          <div class="prose">
+            <p>Рисунок собран из нескольких десятков абсолютно позиционированных блоков. Пол — <code>repeating-linear-gradient</code>, тело — <code>radial-gradient</code>, хвост — большая тень через <code>box-shadow</code>, зубы — треугольники из прозрачных границ. Глаза и блики сделаны псевдоэлементами, поэтому разметка остаётся короткой.</p>
+            <p>Все элементы отсчитываются от нижнего края холста. Это удобно: ноги стоят на линии пола, а хвост и голова не зависят от высоты окна. Холст имеет <code>overflow: hidden</code>, поэтому выступающие части аккуратно обрезаются.</p>
+            <p>Проверка простая: рисунок должен совпадать с вариантом 1 и не использовать ни одного растрового изображения. Оба условия выполнены.</p>
+          </div>
+          <figure class="figure figure--small">
+            <img src="../../img/tasks/01-css-drawing.png" alt="Динозавр, нарисованный на белом холсте: зелёное тело, жёлтые зубы, полосатый пол и ветка с листьями" width="400" height="400">
+            <figcaption>Холст 200×200, увеличенный для показа: динозавр, трава и ветка.</figcaption>
+          </figure>
+        </section>
+
+        <section class="task__section" aria-labelledby="task-result">
+          <h2 id="task-result">Результат</h2>
+          <div class="prose">
+            <p>Рисунок совпадает с выбранным вариантом, не содержит изображений и корректно отображается в Chrome и Firefox. Исходники — <code>demo/index.html</code> и <code>demo/pic.css</code>; их можно открыть и разобрать по слоям.</p>
+            <p><a href="demo/pic.css">Посмотреть исходный CSS →</a></p>
+          </div>
+        </section>
+
+        <section class="task__section">
+          <h2>Как собран рисунок</h2>
+          <div class="prose">
+            <p>Холст задаёт координаты для всех деталей. Пол занимает нижние 50 пикселей, а чередование двух цветов в градиенте создаёт полосы. Трава и ветка лежат поверх фона, поэтому их можно сдвигать отдельно, не меняя размеры холста и остальных деталей.</p>
+            <p>У персонажа несколько видимых слоёв. Если при проверке силуэт выглядит разорванным, сначала полезно сравнить координаты тела, шеи и хвоста. Затем стоит проверить уровни наложения и мелкие границы: например, стопа рисуется псевдоэлементом и двигается вместе с ногой. Геометрию удобно смотреть при увеличенном масштабе браузера.</p>
+            <p>Ниже — поясняющие схемы. Слева показано положение пола, в центре — порядок деталей, справа — связь ноги с псевдоэлементом. В самом демо рисунок по-прежнему собирается средствами CSS.</p>
+          </div>
+          <div class="figure-grid">
+            <figure class="figure">
+              <img src="../../img/tasks/dino-canvas.png" alt="Квадратный холст 200 на 200 со схематичной полосой пола в нижних 50 пикселях." width="480" height="320" loading="lazy">
+              <figcaption>Пол привязан к нижней границе холста.</figcaption>
+            </figure>
+            <figure class="figure">
+              <img src="../../img/tasks/dino-layers.png" alt="Три слоя схемы от пола до деталей рисунка." width="480" height="320" loading="lazy">
+              <figcaption>Слои определяют, какие детали закрывают друг друга.</figcaption>
+            </figure>
+            <figure class="figure">
+              <img src="../../img/tasks/dino-foot.png" alt="Схема ноги и горизонтальной стопы, добавленной через псевдоэлемент." width="480" height="320" loading="lazy">
+              <figcaption>Стопа позиционируется относительно блока ноги.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <footer class="task__foot">
+          <a class="link-arrow" href="../../works.html">← Все задания</a>
+        </footer>
+      </article>
+    </div>
+  </main>
+
+  <a class="back-to-top" href="#top" hidden>Наверх</a>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="logo logo--footer" href="../../index.html" aria-label="Кегль — на главную">
+          <span class="logo__mark" aria-hidden="true"><span></span></span>
+          <span class="logo__text">кегль</span>
+        </a>
+        <p>Журнал о повседневном дизайне. Учебные задания и курсовая.</p>
+      </div>
+
+      <nav class="footer__nav" aria-label="Навигация в подвале">
+        <a href="../../works.html">Задания</a>
+        <a href="../../coursework.html">Курсовая</a>
+        <a href="../../journal.html">Журнал</a>
+        <a href="../../about.html">О студии</a>
+      </nav>
+
+      <div class="footer__links">
+        <a href="mailto:hello@example.com">hello@example.com</a>
+        <a href="https://github.com/">GitHub</a>
+      </div>
+    </div>
+
+    <div class="container footer__bottom">
+      <p>© 2026 «Кегль». Учебный проект.</p>
+      <p>Свёрстано на HTML и CSS.</p>
+    </div>
+  </footer>
+
+  <script src="../../js/menu.js" defer></script>
+</body>
+</html>
