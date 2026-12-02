@@ -36,6 +36,16 @@ if (toggle && nav) {
 const backToTop = document.querySelector('.back-to-top');
 
 if (backToTop) {
+  backToTop.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    document.getElementById('top').focus({ preventScroll: true });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+  });
+
+
   const updateBackToTop = () => {
     backToTop.hidden = window.scrollY < window.innerHeight * 0.6;
   };
