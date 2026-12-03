@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Слова — вариант 1</title>
+  <link rel="stylesheet" href="words.css">
+  <script src="words.js" defer></script>
+</head>
+<body class="words-page">
+  <main class="words-page__main">
+    <header class="words-page__head">
+      <p>Практика по JavaScript · Вариант 1</p>
+      <h1>Слова</h1>
+      <p>Разберите строку, разложите слова на поле и соберите из них новую последовательность.</p>
+    </header>
+
+    <div class="word-lab">
+      <section class="word-lab__panel word-lab__source" aria-labelledby="word-source-title">
+        <h2 class="word-lab__heading" id="word-source-title"><span>3</span> Отсортированные элементы</h2>
+        <div class="word-lab__pool">
+          <p class="word-lab__empty">Овалы появятся после разбора строки.</p>
+        </div>
+      </section>
+
+      <section class="word-lab__panel word-lab__workspace" aria-labelledby="word-workspace-title">
+        <h2 class="word-lab__heading" id="word-workspace-title"><span>2</span> Поле для слов</h2>
+        <div class="word-lab__board">
+          <p class="word-lab__empty">Перетащите сюда любой овал.</p>
+        </div>
+        <p class="word-lab__help">Чтобы вернуть овал, перетащите его в блок 3. С клавиатуры Enter переносит овал в поле 2 или добавляет слово в результат. Стрелки перемещают овал, Delete возвращает его в блок 3.</p>
+      </section>
+
+      <section class="word-lab__panel word-lab__controls" aria-labelledby="word-result-title">
+        <h2 class="word-lab__heading" id="word-result-title"><span>1</span> Ввод и результат</h2>
+        <form class="word-lab__form">
+          <label for="word-input">Слова и числа через тире</label>
+          <div class="word-lab__form-row">
+            <input id="word-input" name="words" type="text" value="лес - бочка - 20 - бык - крик - 3 - Бок" autocomplete="off">
+            <button type="submit">Разобрать</button>
+          </div>
+        </form>
+        <h3 class="word-lab__label">Нажатые слова</h3>
+        <div class="word-lab__output" role="log" aria-label="Нажатые слова">
+          <p class="word-lab__empty">Нажмите на овал в поле 2, чтобы добавить слово.</p>
+        </div>
+        <p class="word-lab__status" role="status"></p>
+      </section>
+    </div>
+    <noscript>Для разбора строки и перемещения слов включите JavaScript.</noscript>
+  </main>
+</body>
+</html>

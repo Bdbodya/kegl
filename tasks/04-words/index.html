@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задание 04 — Слова · Кегль</title>
+<meta name="description" content="Разбор строки, сортировка слов и чисел и перетаскивание элементов. Вариант 1 практики «Слова».">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/pages.css">
+<link rel="stylesheet" href="demo/words.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body id="top" tabindex="-1">
+
+<a class="skip-link" href="#main">К содержанию</a>
+
+<header class="site-header">
+  <div class="container header__inner">
+    <a class="logo" href="../../index.html" aria-label="Кегль — на главную">
+      <span class="logo__mark" aria-hidden="true"><span></span></span>
+      <span class="logo__text">кегль</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="visually-hidden">Открыть меню</span>
+      <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Основная навигация">
+      <ul class="nav__list">
+        <li><a class="nav__link" href="../../journal.html">Журнал</a></li>
+        <li><a class="nav__link" href="../../works.html" aria-current="page">Задания</a></li>
+        <li><a class="nav__link" href="../../coursework.html">Курсовая</a></li>
+        <li><a class="nav__link" href="../../about.html">О студии</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="container">
+
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="../../index.html">Главная</a></li>
+        <li><a href="../../works.html">Задания</a></li>
+        <li aria-current="page">Задание 04</li>
+      </ol>
+    </nav>
+
+    <article class="task">
+      <header class="task__head">
+        <p class="eyebrow">Задание 04 · JavaScript · Вариант 1</p>
+        <h1>Слова</h1>
+        <p class="lead">Разберите строку, разложите слова на поле и соберите из них новую последовательность.</p>
+      </header>
+
+      <section class="task__section" id="demo">
+        <h2>Демонстрация</h2>
+        <div class="word-lab">
+          <section class="word-lab__panel word-lab__controls" aria-labelledby="word-result-title">
+            <h3 class="word-lab__heading" id="word-result-title"><span>1</span> Ввод и результат</h3>
+            <form class="word-lab__form">
+              <label for="word-input">Слова и числа через тире</label>
+              <div class="word-lab__form-row">
+                <input id="word-input" name="words" type="text" value="лес - бочка - 20 - бык - крик - 3 - Бок" autocomplete="off">
+                <button type="submit">Разобрать</button>
+              </div>
+            </form>
+            <h4 class="word-lab__label">Нажатые слова</h4>
+            <div class="word-lab__output" role="log" aria-label="Нажатые слова">
+              <p class="word-lab__empty">Нажмите на овал в поле 2, чтобы добавить слово.</p>
+            </div>
+            <p class="word-lab__status" role="status"></p>
+          </section>
+          <section class="word-lab__panel word-lab__source" aria-labelledby="word-source-title">
+            <h3 class="word-lab__heading" id="word-source-title"><span>3</span> Отсортированные элементы</h3>
+            <div class="word-lab__pool">
+              <p class="word-lab__empty">Овалы появятся после разбора строки.</p>
+            </div>
+          </section>
+          <section class="word-lab__panel word-lab__workspace" aria-labelledby="word-workspace-title">
+            <h3 class="word-lab__heading" id="word-workspace-title"><span>2</span> Поле для слов</h3>
+            <div class="word-lab__board">
+              <p class="word-lab__empty">Перетащите сюда любой овал.</p>
+            </div>
+            <p class="word-lab__help">Чтобы вернуть овал, перетащите его в блок 3. С клавиатуры Enter переносит овал в поле 2 или добавляет слово в результат. Стрелки перемещают овал, Delete возвращает его в блок 3.</p>
+          </section>
+        </div>
+        <noscript>Для разбора строки и перемещения слов включите JavaScript.</noscript>
+        <p class="mt-1"><a class="link-arrow" href="demo/index.html">Открыть демо отдельно</a></p>
+      </section>
+
+      <section class="task__section">
+        <h2>Задача</h2>
+        <div class="prose">
+          <p>Разделить введённую строку по тире. Слова со строчной буквы идут первыми и получают ключи <code>a1</code>, <code>a2</code> и далее. Слова с заглавной буквы получают ключи <code>b1</code>, <code>b2</code>. Обе группы сортируются по алфавиту. В конце идут целые числа по возрастанию с ключами <code>n1</code>, <code>n2</code>.</p>
+        </div>
+      </section>
+
+      <section class="task__section">
+        <h2>Решение</h2>
+        <div class="prose">
+          <p>После разбора элементы появляются в блоке 3. При переносе в поле 2 овал получает случайный цвет. Его можно переместить в любую точку поля или поменять местами с другим овалом. Каждый клик по овалу добавляет в блок 1 одно слово того же цвета. При возврате в блок 3 овал восстанавливает своё место в отсортированном ряду и исходный цвет.</p>
+          <p>Порядок элементов хранится отдельно от их координат, а цвета уже добавленных слов сохраняются. При повторном разборе результат очищается и выбирается новый исходный цвет.</p>
+        </div>
+      </section>
+
+      <section class="task__section">
+        <h2>Результат</h2>
+        <div class="prose">
+          <p>Демо работает мышью, на сенсорном экране и с клавиатуры. Чтобы запустить его отдельно, распакуйте архив и откройте <code>index.html</code> в браузере.</p>
+          <p><a class="link-arrow" href="Word_Onufrienko_1.zip" download>Скачать архив Word_Onufrienko_1.zip</a></p>
+        </div>
+      </section>
+
+      <footer class="task__foot">
+        <a class="link-arrow" href="../../works.html">Все задания</a>
+      </footer>
+    </article>
+  </div>
+</main>
+
+<a class="back-to-top" href="#top" hidden>Наверх</a>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="logo logo--footer" href="../../index.html" aria-label="Кегль — на главную">
+          <span class="logo__mark" aria-hidden="true"><span></span></span>
+          <span class="logo__text">кегль</span>
+        </a>
+        <p>Журнал о повседневном дизайне. Учебные задания и курсовая.</p>
+      </div>
+      <nav class="footer__nav" aria-label="Разделы сайта">
+        <a href="../../works.html">Задания</a>
+        <a href="../../coursework.html">Курсовая</a>
+        <a href="../../journal.html">Журнал</a>
+        <a href="../../about.html">О студии</a>
+      </nav>
+      <div class="footer__links">
+        <a href="mailto:hello@example.com">hello@example.com</a>
+        <a href="https://github.com/">GitHub</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 «Кегль». Учебный проект.</span>
+      <span>Свёрстано на HTML и CSS.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../js/menu.js"></script>
+<script src="demo/words.js"></script>
+</body>
+</html>
