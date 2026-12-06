@@ -5,12 +5,13 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Грамматическая корзина — курсовая работа · Кегль</title>
-  <meta name="description" content="Страница будущей курсовой работы «Разработка игрового приложения „Грамматическая корзина“». Тема и примеры заданий.">
+  <meta name="description" content="Грамматическая корзина — курсовая работа и игра на поиск ошибок в словах.">
   <meta name="theme-color" content="#faf9f6">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css?v=coursework">
+  <link rel="stylesheet" href="coursework/demo/game.css">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="top" tabindex="-1">
@@ -50,17 +51,82 @@
 
       <article class="article">
         <header class="article__head">
-          <p class="eyebrow">Будущая курсовая работа</p>
+          <p class="eyebrow">Курсовая работа</p>
           <h1 class="coursework-title">Грамматическая корзина</h1>
-          <p class="article__lead">Разработка игрового приложения «Грамматическая корзина». Здесь появятся описание и демонстрация проекта. Пока на странице собраны тема и примеры заданий.</p>
+          <p class="article__lead">Игра на внимательность и правописание. Найди в предложениях все слова с ошибками и пройди раунд без лишних отметок.</p>
         </header>
+
+        <section class="grammar-demo" id="grammar-demo" aria-labelledby="grammar-demo-title">
+          <div class="grammar-demo__heading">
+            <h2 id="grammar-demo-title" tabindex="-1">Демонстрация</h2>
+            <button class="button button--ghost button--small" id="grammar-change-level" type="button" hidden>Сменить уровень</button>
+          </div>
+
+          <div id="grammar-setup">
+            <div class="grammar-demo__intro">
+              <p>Нажми на слова с ошибками. Проверка покажет пропуски, лишние отметки и правильное написание.</p>
+              <div class="grammar-demo__example">
+                <p>К кормушке <mark>прелетел</mark> воробей.</p>
+                <p>Правильно <strong>«прилетел»</strong></p>
+              </div>
+            </div>
+
+            <form class="grammar-demo__setup-form" id="grammar-setup-form">
+              <fieldset>
+                <legend>Выбери сложность</legend>
+                <div class="grammar-demo__levels">
+                  <label class="grammar-demo__level">
+                    <input type="radio" name="level" value="easy" checked>
+                    <span><strong>Лёгкий</strong><small>Заметные замены букв</small></span>
+                  </label>
+                  <label class="grammar-demo__level">
+                    <input type="radio" name="level" value="medium">
+                    <span><strong>Средний</strong><small>Приставки и перестановки букв</small></span>
+                  </label>
+                  <label class="grammar-demo__level">
+                    <input type="radio" name="level" value="hard">
+                    <span><strong>Сложный</strong><small>Смешанные типы ошибок</small></span>
+                  </label>
+                </div>
+              </fieldset>
+              <button class="button" type="submit">Начать раунд</button>
+            </form>
+          </div>
+
+          <section id="grammar-game" aria-labelledby="grammar-game-title" hidden>
+            <div class="grammar-demo__round-heading">
+              <p class="grammar-demo__meta" id="grammar-round-meta"></p>
+              <h3 id="grammar-game-title" tabindex="-1">Найди ошибки</h3>
+              <p id="grammar-round-instructions">Нажми на слово, чтобы отметить его. Нажми ещё раз, чтобы снять отметку.</p>
+            </div>
+
+            <div class="grammar-demo__round" id="grammar-round-layout">
+              <div class="grammar-demo__panel" role="group" aria-label="Управление раундом">
+                <div id="grammar-play-panel">
+                  <p id="grammar-selection-count" role="status">Отмечено слов: <strong>0</strong></p>
+                  <button class="button" id="grammar-check" type="button">Проверить</button>
+                </div>
+                <div id="grammar-result-panel" hidden>
+                  <h4 id="grammar-result-title" tabindex="-1"></h4>
+                  <dl class="grammar-demo__stats">
+                    <div><dt>Найдено</dt><dd id="grammar-found-count"></dd></div>
+                    <div><dt>Пропущено</dt><dd id="grammar-missed-count"></dd></div>
+                    <div><dt>Лишние отметки</dt><dd id="grammar-extra-count"></dd></div>
+                  </dl>
+                  <button class="button" id="grammar-next" type="button">Новый раунд</button>
+                </div>
+              </div>
+              <ol class="sentence-list" id="grammar-sentence-list" aria-label="Предложения раунда"></ol>
+            </div>
+          </section>
+        </section>
 
         <div class="prose">
           <h2>Идея игры</h2>
-          <p>«Грамматическая корзина» — будущая игра со словесными карточками. В каждом задании игроку нужно обратить внимание на определённый признак: найти слово с нужной буквой, подобрать ему пару, определить часть речи или восстановить порядок букв. Карточка может менять фон, слово и цвет текста, поэтому условие должно ясно объяснять, какая деталь важна в текущем раунде.</p>
+          <p>В первом прототипе игрок выбирает сложность и ищет ошибки в предложениях. Игра берёт проверенные предложения и подставляет в каждое до двух слов с ошибками. Если есть пропуски или лишние отметки, можно сыграть новый раунд на той же сложности.</p>
 
-          <h2>Какими могут быть задания</h2>
-          <p>Ниже — четыре статических примера на основе темы курсовой. Они показывают, что предстоит делать с карточками, и помогают представить, как могут выглядеть задания.</p>
+          <h2>Эскизы других заданий</h2>
+          <p>Четыре эскиза показывают, как могут выглядеть задания со словесными карточками.</p>
 
           <div class="works works--two">
             <figure class="figure">
@@ -84,9 +150,6 @@
           <h2>Что важно в оформлении</h2>
           <p>Главный элемент карточки — слово. Оно должно читаться на любом выбранном фоне, особенно на узком экране. Если цвет сам становится признаком, его можно дополнить подписью, чтобы условие было понятнее. Если цвет меняется только для разнообразия, слова с одинаковым признаком могут выглядеть по-разному. Тогда игрок ищет совпадение в буквах или смысле, а оформление не выдаёт ответ.</p>
           <p>Например, при поиске пары две одинаково окрашенные карточки могут содержать слова с разными первыми буквами. Такая ситуация помогает проверить, понятно ли правило. А для задания с перепутанными буквами полезно подбирать примеры с одним ожидаемым ответом. Тогда после попытки можно показать правильный порядок букв и дать игроку сверить его со своим вариантом.</p>
-
-          <h2>Что появится здесь позже</h2>
-          <p>По мере работы здесь будут собраны правила, описание интерфейса и ссылка на готовую игру. Конкретный порядок заданий и вид карточек можно уточнить при прототипировании. Пока можно посмотреть <a href="works.html">каталог готовых учебных работ</a>: там уже есть отдельные описания и интерактивные демо.</p>
         </div>
       </article>
     </div>
@@ -124,5 +187,7 @@
   </footer>
 
   <script src="js/menu.js" defer></script>
+  <script src="coursework/demo/sentences.js" defer></script>
+  <script src="coursework/demo/game.js" defer></script>
 </body>
 </html>
