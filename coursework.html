@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css?v=coursework">
-  <link rel="stylesheet" href="coursework/demo/game.css?v=basket-hints">
+  <link rel="stylesheet" href="coursework/demo/game.css?v=basket-feedback">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="top" tabindex="-1">
@@ -124,25 +124,22 @@
               <h3 id="grammar-baskets-title" tabindex="-1">Корзины частей речи</h3>
               <p id="grammar-sort-instructions">Нажми на слово, затем на корзину. Можно также перетащить карточку.</p>
             </div>
-            <div class="grammar-baskets__pool" id="grammar-word-pool">
-              <div class="grammar-baskets__toolbar">
-                <h4>Отмеченные слова</h4>
-                <button class="button button--ghost button--small" id="grammar-return-word" type="button" hidden>Вернуть в список</button>
-              </div>
+            <div class="grammar-baskets__pool">
+              <h4>Отмеченные слова</h4>
               <p id="grammar-sort-empty" hidden>В тесте ты не отметил ни одного слова. Можно перейти к итогам.</p>
               <ul class="grammar-baskets__words" id="grammar-unsorted" aria-label="Слова для распределения"></ul>
             </div>
             <ul class="grammar-baskets__grid" id="grammar-basket-grid" aria-label="Корзины по частям речи"></ul>
             <div class="grammar-baskets__toolbar" id="grammar-sort-actions">
               <p id="grammar-sort-progress" role="status"></p>
-              <button class="button" id="grammar-check-baskets" type="button">Проверить корзины</button>
+              <button class="button" id="grammar-check-baskets" type="button">К итогам</button>
             </div>
             <div class="grammar-baskets__summary" id="grammar-final-score" hidden>
               <h4 id="grammar-final-title" tabindex="-1"></h4>
               <dl class="grammar-demo__stats">
                 <div><dt>Пропущенные слова с ошибками</dt><dd id="grammar-final-missed"></dd></div>
                 <div><dt>Лишние отметки</dt><dd id="grammar-final-extra"></dd></div>
-                <div><dt>Неверные корзины</dt><dd id="grammar-final-baskets"></dd></div>
+                <div><dt>Неверные попытки распределения</dt><dd id="grammar-final-baskets"></dd></div>
               </dl>
               <button class="button" id="grammar-finish-round" type="button">Новый раунд</button>
             </div>
@@ -186,7 +183,7 @@
 
   <script src="js/menu.js" defer></script>
   <script src="coursework/demo/sentences.js?v=baskets" defer></script>
-  <script src="coursework/demo/baskets.js?v=basket-hints" defer></script>
+  <script src="coursework/demo/baskets.js?v=basket-feedback" defer></script>
   <script src="coursework/demo/game.js?v=baskets" defer></script>
 </body>
 </html>
