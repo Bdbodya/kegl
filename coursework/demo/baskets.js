@@ -75,6 +75,7 @@ function createBasketBoard(root, continueRound) {
   let spelling = null;
   let active = null;
   let dragged = null;
+  let visibleContext = null;
   let checked = false;
   let passed = false;
 
@@ -90,13 +91,74 @@ function createBasketBoard(root, continueRound) {
     word.textContent = card.text;
     const context = document.createElement("span");
     context.className = "grammar-baskets__context";
+    context.id = `grammar-context-${card.id}`;
+    context.setAttribute("role", "tooltip");
+    context.hidden = true;
     const mark = document.createElement("mark");
     mark.textContent = card.text;
     context.append(`${card.number}. ${card.before}`, mark, card.after);
-    button.append(word, context);
-    item.append(button);
-    return { item, button };
+    button.setAttribute("aria-describedby", context.id);
+    button.append(word);
+    item.append(button, context);
+
+    button.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "touch") {
+        showContext(card.id);
+      }
+    });
+    button.addEventListener("pointerleave", () => {
+      if (visibleContext === context && !button.matches(":focus-visible")) {
+        hideContext();
+      }
+    });
+    button.addEventListener("focus", () => {
+      if (button.matches(":focus-visible")) {
+        showContext(card.id);
+      }
+    });
+    button.addEventListener("blur", () => {
+      if (visibleContext === context && !button.matches(":hover")) {
+        hideContext();
+      }
+    });
+    return { item, button, context };
   }
+
+  function hideContext() {
+    if (visibleContext) {
+      visibleContext.hidden = true;
+      visibleContext = null;
+    }
+  }
+
+  function showContext(id) {
+    if (dragged) {
+      return;
+    }
+    const { button, context } = nodes.get(id);
+    hideContext();
+    context.hidden = false;
+    const margin = 8;
+    const anchor = button.getBoundingClientRect();
+    const hint = context.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const left = Math.min(Math.max(margin, anchor.left), clientWidth - hint.width - margin);
+    const above = anchor.top - hint.height - margin;
+    const top = above >= 80
+      ? above
+      : Math.min(anchor.bottom + margin, clientHeight - hint.height - margin);
+    context.style.left = `${left}px`;
+    context.style.top = `${Math.max(margin, top)}px`;
+    visibleContext = context;
+  }
+
+  window.addEventListener("scroll", hideContext, { capture: true, passive: true });
+  window.addEventListener("resize", hideContext);
+  root.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      hideContext();
+    }
+  });
 
   function selectCard(id) {
     nodes.get(active)?.button.setAttribute("aria-pressed", "false");
@@ -119,6 +181,7 @@ function createBasketBoard(root, continueRound) {
     if (checked || !node) {
       return;
     }
+    hideContext();
     if (part) {
       assignments.set(id, part);
       buckets.get(part).list.append(node.item);
@@ -134,9 +197,18 @@ function createBasketBoard(root, continueRound) {
   root.addEventListener("click", event => {
     const word = event.target.closest("button[data-sort-word]");
     const basket = event.target.closest("button[data-basket]");
-    if (word && !checked) {
+    if (word) {
       const { sortWord } = word.dataset;
-      selectCard(active === sortWord ? null : sortWord);
+      if (!checked) {
+        selectCard(active === sortWord ? null : sortWord);
+      }
+      if (event.pointerType === "touch" || window.matchMedia("(hover: none)").matches) {
+        if (checked && visibleContext === nodes.get(sortWord).context) {
+          hideContext();
+        } else {
+          showContext(sortWord);
+        }
+      }
     } else if (basket && active !== null) {
       moveCard(active, basket.dataset.basket);
     }
@@ -148,6 +220,7 @@ function createBasketBoard(root, continueRound) {
     if (!word || checked) {
       return;
     }
+    hideContext();
     dragged = word.dataset.sortWord;
     selectCard(dragged);
     event.dataTransfer.effectAllowed = "move";
@@ -174,12 +247,12 @@ function createBasketBoard(root, continueRound) {
       return;
     }
     checked = true;
+    hideContext();
     selectCard(null);
     const errors = new Set(sortingErrors(cards, assignments).map(card => card.id));
     for (const card of cards) {
       const { item, button } = nodes.get(card.id);
       const incorrect = errors.has(card.id);
-      button.disabled = true;
       button.draggable = false;
       button.removeAttribute("aria-pressed");
       item.classList.add(incorrect ? "grammar-baskets__wrong" : "grammar-baskets__right");
@@ -203,6 +276,7 @@ function createBasketBoard(root, continueRound) {
   finish.addEventListener("click", () => continueRound(passed));
 
   return (selected, spellingScore) => {
+    hideContext();
     cards = selected;
     spelling = spellingScore;
     checked = false;
