@@ -6,16 +6,22 @@ const levels = {
   hard: { name: "Сложный", size: 20, singles: 6, doubles: 6, types: ["sound", "vowel", "prefix", "swap"] }
 };
 
-const catalog = sentenceBank.map(([sentence, variants], id) => ({
-  id,
-  tokens: sentence.split(/([\p{L}]+(?:[-‑][\p{L}]+)*)/u).filter(Boolean).map(text => ({
-    text,
-    isWord: /^\p{L}/u.test(text),
-    variants: variants
-      .filter(([original]) => original === text)
-      .map(([, misspelling, type]) => ({ misspelling, type }))
-  }))
-}));
+const catalog = sentenceBank.map(([sentence, variants, annotatedParts], id) => {
+  const parts = annotatedParts.split(" ");
+  let wordIndex = 0;
+  const tokens = sentence.split(/([\p{L}]+(?:[-‑][\p{L}]+)*)/u).filter(Boolean).map(text => {
+    const isWord = /^\p{L}/u.test(text);
+    return {
+      text,
+      isWord,
+      part: isWord ? parts[wordIndex++] : null,
+      variants: variants
+        .filter(([original]) => original === text)
+        .map(([, misspelling, type]) => ({ misspelling, type }))
+    };
+  });
+  return { id, tokens };
+});
 
 function shuffle(items) {
   const shuffled = [...items];
@@ -67,6 +73,7 @@ function generateRound(level, previousIds = new Set()) {
           text: variant?.misspelling ?? token.text,
           correct: token.text,
           isWord: token.isWord,
+          part: token.part,
           error: variant?.type ?? null
         };
       })
@@ -114,6 +121,7 @@ const byId = id => document.getElementById(`grammar-${id}`);
 const setup = byId("setup");
 const form = byId("setup-form");
 const game = byId("game");
+const basketStage = byId("baskets");
 const list = byId("sentence-list");
 const layout = byId("round-layout");
 const playPanel = byId("play-panel");
@@ -128,7 +136,8 @@ let levelKey = "easy";
 let roundNumber = 0;
 let sentences = [];
 let selectedWords = new Set();
-let roundPassed = false;
+let spellingScore;
+const openBasketBoard = createBasketBoard(basketStage, passed => passed ? showSetup() : beginRound());
 
 function renderSentences(showResults) {
   const rows = sentences.map((sentence, index) => {
@@ -186,6 +195,7 @@ function renderSentences(showResults) {
 
 function showSetup() {
   game.hidden = true;
+  basketStage.hidden = true;
   setup.hidden = false;
   changeLevelButton.hidden = true;
   focusHeading(byId("demo-title"));
@@ -201,11 +211,11 @@ function beginRound() {
   const previousIds = new Set(sentences.map(sentence => sentence.id));
   sentences = generateRound(level, previousIds);
   selectedWords = new Set();
-  roundPassed = false;
+  spellingScore = null;
   roundNumber++;
 
   selectionNumber.textContent = "0";
-  byId("round-meta").textContent = `Раунд ${roundNumber} · ${level.name} уровень · ${level.size} предложений`;
+  byId("round-meta").textContent = `Этап 1 из 2 · Раунд ${roundNumber} · ${level.name} уровень · ${level.size} предложений`;
   byId("round-instructions").textContent = "Нажми на слово, чтобы отметить его. Нажми ещё раз, чтобы снять отметку.";
   layout.classList.remove("is-result");
   renderSentences(false);
@@ -213,22 +223,22 @@ function beginRound() {
   resultPanel.hidden = true;
   playPanel.hidden = false;
   setup.hidden = true;
+  basketStage.hidden = true;
   game.hidden = false;
   changeLevelButton.hidden = false;
   focusHeading(byId("game-title"), game);
 }
 
 function checkRound() {
-  const score = scoreRound(sentences, selectedWords);
-  roundPassed = score.missed === 0 && score.extra === 0;
-  resultTitle.textContent = roundPassed ? "Раунд пройден!" : "Результат раунда";
-  byId("found-count").textContent = score.found;
-  byId("missed-count").textContent = score.missed;
-  byId("extra-count").textContent = score.extra;
-  byId("round-instructions").textContent = roundPassed
+  spellingScore = scoreRound(sentences, selectedWords);
+  const spellingPassed = spellingScore.missed === 0 && spellingScore.extra === 0;
+  resultTitle.textContent = "Итоги поиска";
+  byId("found-count").textContent = spellingScore.found;
+  byId("missed-count").textContent = spellingScore.missed;
+  byId("extra-count").textContent = spellingScore.extra;
+  byId("round-instructions").textContent = spellingPassed
     ? "Ты нашёл все ошибки без лишних отметок."
     : "Посмотри, какие слова ты нашёл, пропустил или отметил по ошибке.";
-  nextButton.textContent = roundPassed ? "Сыграть снова" : "Новый раунд";
   layout.classList.add("is-result");
   renderSentences(true);
   playPanel.hidden = true;
@@ -263,9 +273,8 @@ list.addEventListener("click", event => {
 byId("check").addEventListener("click", checkRound);
 changeLevelButton.addEventListener("click", showSetup);
 nextButton.addEventListener("click", () => {
-  if (roundPassed) {
-    showSetup();
-  } else {
-    beginRound();
-  }
+  game.hidden = true;
+  basketStage.hidden = false;
+  openBasketBoard(sortingCards(sentences, selectedWords), spellingScore);
+  focusHeading(byId("baskets-title"), basketStage);
 });

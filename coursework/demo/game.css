@@ -285,3 +285,119 @@
     animation: none;
   }
 }
+
+.grammar-baskets__pool,
+.grammar-baskets__bucket,
+.grammar-baskets__summary {
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.grammar-baskets__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .55rem;
+}
+
+.grammar-baskets__grid,
+.grammar-baskets__words {
+  display: grid;
+  gap: .55rem;
+  margin-block: .75rem;
+}
+
+.grammar-baskets__words:empty {
+  display: none;
+}
+
+.grammar-baskets__pool .grammar-baskets__words {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  max-height: 17rem;
+  overflow: auto;
+  padding: .25rem;
+}
+
+.grammar-baskets__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: start;
+}
+
+.grammar-baskets__bucket {
+  padding: .5rem;
+  min-width: 0;
+}
+
+.grammar-baskets__basket-button {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 6px;
+  padding: .45rem;
+  color: var(--accent-dark);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.grammar-baskets__basket-button:enabled {
+  background: var(--word-selected);
+}
+
+.grammar-baskets__basket-button:enabled:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.grammar-baskets__word {
+  display: grid;
+  gap: .2rem;
+  width: 100%;
+  min-width: 0;
+  padding: .45rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.grammar-baskets__word[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--word-selected);
+}
+
+.grammar-baskets__context {
+  font-size: .85rem;
+  color: var(--muted);
+}
+
+.grammar-baskets__context mark {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.grammar-baskets__right .grammar-baskets__word {
+  background: var(--word-found);
+  color: #1c5426;
+}
+
+.grammar-baskets__wrong .grammar-baskets__word {
+  background: var(--word-missed);
+  color: #86211d;
+}
+
+.grammar-baskets button:disabled {
+  cursor: default;
+}
+
+#grammar-check-baskets:disabled {
+  opacity: .5;
+}
+
+.grammar-baskets__summary {
+  margin-top: .75rem;
+}
