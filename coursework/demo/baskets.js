@@ -20,19 +20,22 @@ const groupedParts = {
 };
 
 function sortingCards(sentences, selectedWords) {
-  return sentences.flatMap((sentence, number) => sentence.tokens.flatMap((token, index) => {
-    if (!token.isWord || !selectedWords.has(token.id)) {
-      return [];
-    }
-    return [{
-      id: token.id,
-      text: token.text,
-      parts: token.part.split("/"),
-      number: number + 1,
-      before: sentence.tokens.slice(0, index).map(item => item.text).join(""),
-      after: sentence.tokens.slice(index + 1).map(item => item.text).join("")
-    }];
-  }));
+  return sentences.flatMap((sentence, number) => {
+    const corrected = sentence.tokens.map(token => token.correct);
+    return sentence.tokens.flatMap((token, index) => {
+      if (!token.isWord || !selectedWords.has(token.id)) {
+        return [];
+      }
+      return [{
+        id: token.id,
+        text: token.correct,
+        parts: token.part.split("/"),
+        number: number + 1,
+        before: corrected.slice(0, index).join(""),
+        after: corrected.slice(index + 1).join("")
+      }];
+    });
+  });
 }
 
 function matchesBasket(parts, basket) {

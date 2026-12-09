@@ -307,6 +307,8 @@
   position: relative;
   isolation: isolate;
   overflow-x: clip;
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--line);
 }
 
 .grammar-baskets__pool {

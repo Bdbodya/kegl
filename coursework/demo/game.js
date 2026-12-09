@@ -201,9 +201,9 @@ function showSetup() {
   focusHeading(byId("demo-title"));
 }
 
-function focusHeading(element, scrollTarget = element) {
+function focusHeading(element, scrollTarget = element, behavior = "auto") {
   element.focus({ preventScroll: true });
-  scrollTarget.scrollIntoView({ block: "start" });
+  scrollTarget.scrollIntoView({ behavior, block: "start" });
 }
 
 function beginRound() {
@@ -273,8 +273,10 @@ list.addEventListener("click", event => {
 byId("check").addEventListener("click", checkRound);
 changeLevelButton.addEventListener("click", showSetup);
 nextButton.addEventListener("click", () => {
-  game.hidden = true;
-  basketStage.hidden = false;
-  openBasketBoard(sortingCards(sentences, selectedWords), spellingScore);
-  focusHeading(byId("baskets-title"), basketStage);
+  if (basketStage.hidden) {
+    openBasketBoard(sortingCards(sentences, selectedWords), spellingScore);
+    basketStage.hidden = false;
+  }
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  focusHeading(byId("baskets-title"), basketStage, behavior);
 });
