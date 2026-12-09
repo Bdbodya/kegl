@@ -1,3 +1,12 @@
+.coursework-page {
+  --container: 76rem;
+  --gutter: clamp(.65rem, 2vw, 1.5rem);
+}
+
+.coursework-page .article {
+  max-width: none;
+}
+
 .grammar-demo {
   --word-selected: #f9e3ca;
   --word-found: #dcefd6;
@@ -5,7 +14,7 @@
   --word-missed: #fbded8;
   --word-missed-flash: #ffa89a;
   margin-bottom: 2.5rem;
-  padding: clamp(1rem, 3vw, 1.65rem);
+  padding: clamp(.75rem, 2vw, 1.5rem);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -294,6 +303,16 @@
   background: var(--bg);
 }
 
+.grammar-baskets {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.grammar-baskets__pool {
+  min-height: 6rem;
+}
+
 .grammar-baskets__toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -304,9 +323,20 @@
 
 .grammar-baskets__grid,
 .grammar-baskets__words {
-  display: grid;
   gap: .55rem;
   margin-block: .75rem;
+}
+
+ul.grammar-baskets__words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  overflow: auto;
+  padding: .25rem;
+}
+
+.grammar-baskets__words > li {
+  flex: 0 0 auto;
 }
 
 .grammar-baskets__words:empty {
@@ -314,13 +344,11 @@
 }
 
 .grammar-baskets__pool .grammar-baskets__words {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
   max-height: 17rem;
-  overflow: auto;
-  padding: .25rem;
 }
 
 .grammar-baskets__grid {
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .75rem .65rem;
   align-items: stretch;
@@ -374,6 +402,8 @@
 
 .grammar-baskets__bucket .grammar-baskets__words {
   margin-block: .16rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--basket-edge) transparent;
 }
 
 .grammar-baskets__basket-button {
@@ -397,26 +427,29 @@
 }
 
 .grammar-baskets__word {
-  display: grid;
-  gap: .2rem;
-  width: 100%;
-  min-width: 0;
+  display: block;
+  width: max-content;
   padding: .45rem .55rem;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--surface);
   text-align: left;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+
+.grammar-baskets__word--moving {
+  visibility: hidden;
+}
+
+.grammar-baskets__flight {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .grammar-baskets__word[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--word-selected);
-}
-
-.grammar-baskets__word strong {
-  justify-self: start;
-  max-width: 100%;
 }
 
 .grammar-baskets__context {
@@ -471,11 +504,21 @@
   }
 
   .grammar-baskets__bucket {
-    padding-inline: .25rem;
+    padding-inline: .15rem;
+  }
+
+  .grammar-baskets__bucket .grammar-baskets__words {
+    padding-inline: .1rem;
   }
 
   .grammar-baskets__basket-button {
     padding-inline: .1rem;
-    font-size: .8rem;
+    font-size: .76rem;
+    hyphens: auto;
+  }
+
+  .grammar-baskets__word {
+    padding-inline: .32rem;
+    font-size: .875rem;
   }
 }

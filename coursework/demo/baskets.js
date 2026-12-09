@@ -51,6 +51,7 @@ function createBasketBoard(root, continueRound) {
   const finalScore = get("final-score");
   const finalTitle = get("final-title");
   const finish = get("finish-round");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const buckets = new Map(Object.entries(basketLabels).map(([part, label]) => {
     const bucket = document.createElement("li");
@@ -76,7 +77,8 @@ function createBasketBoard(root, continueRound) {
   let active = null;
   let dragged = null;
   let visibleContext = null;
-  let returnTimer = null;
+  let moving = null;
+  let animation = null;
   let wrongAttempts = 0;
   let checked = false;
   let passed = false;
@@ -134,10 +136,10 @@ function createBasketBoard(root, continueRound) {
   }
 
   function showContext(id) {
-    if (dragged) {
+    const { item, word, context } = nodes.get(id);
+    if (dragged || moving === item) {
       return;
     }
-    const { word, context } = nodes.get(id);
     hideContext();
     context.hidden = false;
     const margin = 8;
@@ -177,42 +179,107 @@ function createBasketBoard(root, continueRound) {
   }
 
   function canMoveCard(id) {
-    return !checked && returnTimer === null && nodes.has(id) && !placed.has(id);
+    return !checked && moving === null && nodes.has(id) && !placed.has(id);
   }
 
-  function moveCard(id, part) {
+  async function playMotion(element, frames, options) {
+    const current = element.animate(frames, options);
+    animation = current;
+    await current.finished.catch(() => {});
+    if (animation === current) {
+      animation = null;
+    }
+  }
+
+  async function slideCard(item, button, destination, duration, before = null) {
+    const start = button.getBoundingClientRect();
+    destination.insertBefore(item, before);
+    if (reducedMotion.matches || root.hidden || !start.width || !button.animate) {
+      return;
+    }
+
+    const end = button.getBoundingClientRect();
+    const x = end.left - start.left;
+    const y = end.top - start.top;
+    if (!x && !y) {
+      return;
+    }
+
+    // Animate a copy above the lists so scrollable baskets do not clip its path.
+    const board = root.getBoundingClientRect();
+    const flight = document.createElement("span");
+    const label = button.firstElementChild.cloneNode(true);
+    flight.className = `grammar-baskets__flight ${item.className}`;
+    flight.setAttribute("aria-hidden", "true");
+    flight.style.left = `${start.left - board.left}px`;
+    flight.style.top = `${start.top - board.top}px`;
+    label.className = button.className;
+    flight.append(label);
+    root.append(flight);
+    button.classList.add("grammar-baskets__word--moving");
+    try {
+      await playMotion(flight, [
+        { transform: "translate(0, 0)" },
+        { transform: `translate(${x}px, ${y}px)` }
+      ], { duration, easing: "cubic-bezier(.22, .75, .3, 1)", fill: "forwards" });
+    } finally {
+      flight.remove();
+      button.classList.remove("grammar-baskets__word--moving");
+    }
+  }
+
+  async function moveCard(id, part) {
     if (!canMoveCard(id)) {
       return;
     }
     const { item, button, parts } = nodes.get(id);
+    const nextItem = item.nextElementSibling;
+    moving = item;
     hideContext();
-    buckets.get(part).list.append(item);
     selectCard(null);
     button.draggable = false;
+    button.disabled = true;
+    await slideCard(item, button, buckets.get(part).list, 220);
+    if (moving !== item) {
+      return;
+    }
+
     if (matchesBasket(parts, part)) {
       placed.add(id);
       item.classList.add("grammar-baskets__right");
       button.removeAttribute("aria-pressed");
       updateProgress("Верно. ");
-      button.focus({ preventScroll: true });
-      return;
+    } else {
+      wrongAttempts++;
+      item.classList.add("grammar-baskets__wrong");
+      updateProgress("Попробуй другую корзину. ");
+      if (reducedMotion.matches || !button.animate) {
+        await new Promise(resolve => window.setTimeout(resolve, 210));
+      } else {
+        await playMotion(button, [
+          { transform: "translateX(0)" },
+          { transform: "translateX(-4px)" },
+          { transform: "translateX(4px)" },
+          { transform: "translateX(-2px)" },
+          { transform: "translateX(0)" }
+        ], { duration: 210, easing: "ease-out" });
+      }
+      if (moving !== item) {
+        return;
+      }
+      await slideCard(item, button, unsorted, 260, nextItem);
+      if (moving !== item) {
+        return;
+      }
+      item.classList.remove("grammar-baskets__wrong");
+      button.draggable = true;
     }
 
-    wrongAttempts++;
-    item.classList.add("grammar-baskets__wrong");
-    button.disabled = true;
-    updateProgress("Попробуй другую корзину. ");
-    returnTimer = window.setTimeout(() => {
-      hideContext();
-      item.classList.remove("grammar-baskets__wrong");
-      unsorted.append(item);
-      button.disabled = false;
-      button.draggable = true;
-      returnTimer = null;
-      if (!root.hidden) {
-        button.focus();
-      }
-    }, 550);
+    button.disabled = false;
+    moving = null;
+    if (!root.hidden) {
+      button.focus({ preventScroll: placed.has(id) });
+    }
   }
 
   root.addEventListener("click", event => {
@@ -285,8 +352,9 @@ function createBasketBoard(root, continueRound) {
 
   return (selected, spellingScore) => {
     hideContext();
-    window.clearTimeout(returnTimer);
-    returnTimer = null;
+    moving = null;
+    animation?.cancel();
+    animation = null;
     wrongAttempts = 0;
     cards = selected;
     spelling = spellingScore;
