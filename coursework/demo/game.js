@@ -111,12 +111,13 @@ function wordResult(token, selected) {
 }
 
 function scoreRound(sentences, selectedWords) {
-  const score = { found: 0, missed: 0, extra: 0 };
+  const score = { found: 0, missed: 0, extra: 0, sentenceCount: sentences.length, wordResults: [] };
   for (const sentence of sentences) {
     for (const token of sentence.tokens) {
       const result = wordResult(token, selectedWords.has(token.id));
       if (result) {
         score[result]++;
+        score.wordResults.push({ id: token.id, part: token.part, result });
       }
     }
   }

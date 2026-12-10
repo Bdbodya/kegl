@@ -38,8 +38,31 @@ function sortingCards(sentences, selectedWords) {
   });
 }
 
+function basketPart(part) {
+  return groupedParts[part] ?? part;
+}
+
 function matchesBasket(parts, basket) {
-  return parts.some(part => (groupedParts[part] ?? part) === basket);
+  return parts.some(part => basketPart(part) === basket);
+}
+
+function scoresByPart(wordResults, placed, failedAttempts) {
+  const scores = new Map();
+  for (const { id, part, result } of wordResults) {
+    const assigned = placed.get(id);
+    const category = assigned ?? basketPart(part.split("/", 1)[0]);
+    if (!scores.has(category)) {
+      scores.set(category, { found: 0, missed: 0, extra: 0, firstTry: 0, wrong: 0 });
+    }
+    const score = scores.get(category);
+    const wrong = failedAttempts.get(id) ?? 0;
+    score[result]++;
+    score.wrong += wrong;
+    if (assigned && wrong === 0) {
+      score.firstTry++;
+    }
+  }
+  return scores;
 }
 
 function createBasketBoard(root, continueRound) {
@@ -73,7 +96,8 @@ function createBasketBoard(root, continueRound) {
     return [part, { bucket, button, list }];
   }));
 
-  const placed = new Set();
+  const placed = new Map();
+  const failedAttempts = new Map();
   const nodes = new Map();
   let cards = [];
   let spelling = null;
@@ -82,7 +106,6 @@ function createBasketBoard(root, continueRound) {
   let visibleContext = null;
   let moving = null;
   let animation = null;
-  let wrongAttempts = 0;
   let checked = false;
   let passed = false;
 
@@ -256,13 +279,13 @@ function createBasketBoard(root, continueRound) {
     }
 
     if (matchesBasket(parts, part)) {
-      placed.add(id);
+      placed.set(id, part);
       item.classList.add("grammar-baskets__right");
       button.removeAttribute("aria-pressed");
       updateCompletedBaskets();
       updateProgress("Верно. ");
     } else {
-      wrongAttempts++;
+      failedAttempts.set(id, (failedAttempts.get(id) ?? 0) + 1);
       item.classList.add("grammar-baskets__wrong");
       updateProgress("Попробуй другую корзину. ");
       if (reducedMotion.matches || !button.animate) {
@@ -342,6 +365,40 @@ function createBasketBoard(root, continueRound) {
   });
   root.addEventListener("dragend", () => { dragged = null; });
 
+  function renderRoundStats(wrongAttempts) {
+    const totalErrors = spelling.found + spelling.missed;
+    const percent = new Intl.NumberFormat("ru-RU", { style: "percent", maximumFractionDigits: 1 });
+    const average = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
+    get("final-found-rate").textContent = totalErrors ? percent.format(spelling.found / totalErrors) : "—";
+    get("final-found-detail").textContent = `${spelling.found} из ${totalErrors}`;
+    get("final-extra-average").textContent = spelling.sentenceCount ? average.format(spelling.extra / spelling.sentenceCount) : "—";
+    get("final-extra").textContent = `Всего ${spelling.extra}`;
+    get("final-missed").textContent = spelling.missed;
+    get("final-baskets").textContent = wrongAttempts;
+
+    const scores = scoresByPart(spelling.wordResults, placed, failedAttempts);
+    const rows = [];
+    for (const [part, label] of Object.entries(basketLabels)) {
+      const score = scores.get(part);
+      if (!score) {
+        continue;
+      }
+      const row = document.createElement("tr");
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = label;
+      row.append(heading);
+      for (const [index, value] of [score.found, score.firstTry, score.missed, score.extra, score.wrong].entries()) {
+        const cell = document.createElement("td");
+        cell.className = index < 2 ? "grammar-score__positive" : "grammar-score__negative";
+        cell.textContent = value;
+        row.append(cell);
+      }
+      rows.push(row);
+    }
+    get("final-parts").replaceChildren(...rows);
+  }
+
   check.addEventListener("click", () => {
     if (checked || placed.size !== cards.length) {
       return;
@@ -349,16 +406,16 @@ function createBasketBoard(root, continueRound) {
     checked = true;
     hideContext();
     selectCard(null);
+    const wrongAttempts = [...failedAttempts.values()].reduce((sum, count) => sum + count, 0);
     passed = spelling.missed === 0 && spelling.extra === 0 && wrongAttempts === 0;
     finalTitle.textContent = passed ? "Раунд пройден!" : "Итоги раунда";
-    get("final-missed").textContent = spelling.missed;
-    get("final-extra").textContent = spelling.extra;
-    get("final-baskets").textContent = wrongAttempts;
+    renderRoundStats(wrongAttempts);
     finish.textContent = passed ? "Сыграть снова" : "Новый раунд";
     actions.hidden = true;
     instructions.hidden = true;
     finalScore.hidden = false;
-    finalTitle.focus();
+    finalTitle.focus({ preventScroll: true });
+    finalScore.scrollIntoView({ block: "start" });
   });
   finish.addEventListener("click", () => continueRound(passed));
 
@@ -367,13 +424,13 @@ function createBasketBoard(root, continueRound) {
     moving = null;
     animation?.cancel();
     animation = null;
-    wrongAttempts = 0;
     cards = selected;
     spelling = spellingScore;
     checked = false;
     passed = false;
     dragged = null;
     placed.clear();
+    failedAttempts.clear();
     nodes.clear();
     unsorted.replaceChildren();
     for (const { list } of buckets.values()) {

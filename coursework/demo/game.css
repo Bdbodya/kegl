@@ -555,6 +555,111 @@ ul.grammar-baskets__words {
   margin-top: .75rem;
 }
 
+.grammar-score__positive {
+  --score-ink: #1c5426;
+  --score-bg: #eff8eb;
+}
+
+.grammar-score__negative {
+  --score-ink: #86211d;
+  --score-bg: #fdf0eb;
+}
+
+.grammar-score__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: .55rem;
+  margin-block: .75rem 1rem;
+}
+
+.grammar-score__metrics > div {
+  padding: .6rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--score-ink);
+  background: var(--score-bg);
+}
+
+.grammar-score__metrics dt {
+  min-height: 2.6em;
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.grammar-score__value {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.grammar-score__detail {
+  margin-top: .2rem;
+  font-size: .85rem;
+}
+
+.grammar-score__parts-title {
+  margin-bottom: .35rem;
+  font-size: 1rem;
+}
+
+.grammar-score__table-hint {
+  display: none;
+}
+
+.grammar-score__table-wrap {
+  overflow: auto;
+  margin-bottom: .85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.grammar-score__table {
+  width: 100%;
+  min-width: 37rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+.grammar-score__table :is(th, td) {
+  padding: .45rem .6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--score-ink, var(--ink));
+  background: var(--score-bg, var(--surface));
+  text-align: center;
+}
+
+.grammar-score__table th:first-child {
+  position: sticky;
+  left: 0;
+  min-width: 8rem;
+  max-width: 12rem;
+  border-right: 1px solid var(--line);
+  text-align: left;
+}
+
+.grammar-score__table td {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.grammar-score__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+@media (max-width: 660px) {
+  .grammar-score__table-hint {
+    display: block;
+    margin-bottom: .45rem;
+    color: var(--muted);
+    font-size: .82rem;
+  }
+}
+
 @media (max-width: 620px) {
   .grammar-baskets__grid {
     column-gap: .35rem;

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css?v=coursework">
-  <link rel="stylesheet" href="coursework/demo/game.css?v=sentence-animation">
+  <link rel="stylesheet" href="coursework/demo/game.css?v=round-statistics">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="top" tabindex="-1">
@@ -143,11 +143,43 @@
             </div>
             <div class="grammar-baskets__summary" id="grammar-final-score" hidden>
               <h4 id="grammar-final-title" tabindex="-1"></h4>
-              <dl class="grammar-demo__stats">
-                <div><dt>Пропущенные слова с ошибками</dt><dd id="grammar-final-missed"></dd></div>
-                <div><dt>Лишние отметки</dt><dd id="grammar-final-extra"></dd></div>
-                <div><dt>Неверные попытки распределения</dt><dd id="grammar-final-baskets"></dd></div>
+              <dl class="grammar-score__metrics">
+                <div class="grammar-score__positive">
+                  <dt>Найдено ошибок</dt>
+                  <dd class="grammar-score__value" id="grammar-final-found-rate"></dd>
+                  <dd class="grammar-score__detail" id="grammar-final-found-detail"></dd>
+                </div>
+                <div class="grammar-score__negative">
+                  <dt>Лишних отметок на предложение</dt>
+                  <dd class="grammar-score__value" id="grammar-final-extra-average"></dd>
+                  <dd class="grammar-score__detail" id="grammar-final-extra"></dd>
+                </div>
+                <div class="grammar-score__negative">
+                  <dt>Пропущено ошибок</dt>
+                  <dd class="grammar-score__value" id="grammar-final-missed"></dd>
+                </div>
+                <div class="grammar-score__negative">
+                  <dt>Неверных попыток сортировки</dt>
+                  <dd class="grammar-score__value" id="grammar-final-baskets"></dd>
+                </div>
               </dl>
+              <h5 class="grammar-score__parts-title" id="grammar-final-parts-title">По частям речи</h5>
+              <p class="grammar-score__table-hint">Прокрути таблицу вправо, чтобы увидеть все показатели.</p>
+              <div class="grammar-score__table-wrap" role="region" aria-labelledby="grammar-final-parts-title" tabindex="0">
+                <table class="grammar-score__table" aria-labelledby="grammar-final-parts-title">
+                  <thead>
+                    <tr>
+                      <th scope="col">Часть речи</th>
+                      <th scope="col" class="grammar-score__positive">Найдено ошибок</th>
+                      <th scope="col" class="grammar-score__positive">В корзину с первого раза</th>
+                      <th scope="col" class="grammar-score__negative">Пропущено</th>
+                      <th scope="col" class="grammar-score__negative">Лишние отметки</th>
+                      <th scope="col" class="grammar-score__negative">Промахи при сортировке</th>
+                    </tr>
+                  </thead>
+                  <tbody id="grammar-final-parts"></tbody>
+                </table>
+              </div>
               <button class="button" id="grammar-finish-round" type="button">Новый раунд</button>
             </div>
           </section>
@@ -190,7 +222,7 @@
 
   <script src="js/menu.js" defer></script>
   <script src="coursework/demo/sentences.js?v=unstressed-vowels" defer></script>
-  <script src="coursework/demo/baskets.js?v=basket-completion" defer></script>
-  <script src="coursework/demo/game.js?v=sentence-animation" defer></script>
+  <script src="coursework/demo/baskets.js?v=round-statistics" defer></script>
+  <script src="coursework/demo/game.js?v=round-statistics" defer></script>
 </body>
 </html>
