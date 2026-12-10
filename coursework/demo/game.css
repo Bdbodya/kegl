@@ -62,59 +62,6 @@
   background: var(--word-selected);
 }
 
-.grammar-demo__setup-form fieldset {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-}
-
-.grammar-demo__setup-form legend {
-  margin-bottom: .6rem;
-  font-size: .95rem;
-  font-weight: 700;
-}
-
-.grammar-demo__setup-form > .button {
-  margin-top: 1rem;
-}
-
-.grammar-demo__levels {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .55rem;
-}
-
-.grammar-demo__level {
-  display: flex;
-  align-items: flex-start;
-  gap: .55rem;
-  padding: .65rem .7rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  font-size: .9rem;
-  line-height: 1.35;
-  cursor: pointer;
-}
-
-.grammar-demo__level:hover,
-.grammar-demo__level:has(input:checked) {
-  border-color: var(--accent);
-  background: var(--bg);
-}
-
-.grammar-demo__level input {
-  flex: 0 0 auto;
-  margin-top: .16rem;
-  accent-color: var(--accent);
-}
-
-.grammar-demo__level small {
-  display: block;
-  margin-top: .2rem;
-  font-size: .875rem;
-  color: var(--muted);
-}
-
 .grammar-demo__round-heading {
   margin-block: 1rem;
 }
@@ -226,6 +173,12 @@
   .grammar-demo .sentence-list .sentence-entering {
     animation: grammar-sentence-enter 280ms cubic-bezier(.22, .75, .3, 1);
   }
+
+  .grammar-demo .sentence-list .sentence-entering--batch {
+    animation-duration: 160ms;
+    animation-delay: var(--sentence-delay);
+    animation-fill-mode: backwards;
+  }
 }
 
 @keyframes grammar-sentence-enter {
@@ -312,10 +265,6 @@
 }
 
 @media (max-width: 620px) {
-  .grammar-demo__levels {
-    grid-template-columns: 1fr;
-  }
-
   .grammar-demo__round {
     display: flex;
     flex-direction: column;

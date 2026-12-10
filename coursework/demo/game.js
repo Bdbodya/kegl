@@ -1,15 +1,10 @@
 "use strict";
 
-const levels = {
-  easy: { name: "Лёгкий", size: 16, singles: 9, doubles: 1, types: ["sound", "vowel"] },
-  medium: { name: "Средний", size: 18, singles: 9, doubles: 3, types: ["prefix", "swap"] },
-  hard: {
-    name: "Сложный",
-    size: 20,
-    singles: 6,
-    doubles: 6,
-    types: ["sound", "vowel", "prefix", "swap", "unstressed-ao", "unstressed-ei"]
-  }
+const roundConfig = {
+  size: 20,
+  singles: 9,
+  doubles: 3,
+  types: ["sound", "vowel", "prefix", "swap", "unstressed-ao", "unstressed-ei"]
 };
 
 const catalog = sentenceBank.map(([sentence, variants, annotatedParts], id) => {
@@ -38,12 +33,13 @@ function shuffle(items) {
   return shuffled;
 }
 
-function generateRound(level, previousIds = new Set()) {
+function generateRound(previousIds = new Set()) {
+  const { size, singles, doubles, types } = roundConfig;
   const available = shuffle(catalog.map(entry => ({
     entry,
     targets: entry.tokens.map((token, index) => ({
       index,
-      variants: token.variants.filter(variant => level.types.includes(variant.type))
+      variants: token.variants.filter(variant => types.includes(variant.type))
     })).filter(target => target.variants.length)
   }))).sort((a, b) => Number(previousIds.has(a.entry.id)) - Number(previousIds.has(b.entry.id)));
 
@@ -56,7 +52,7 @@ function generateRound(level, previousIds = new Set()) {
       targets.length >= errorCount && (!requiredType || targets.some(target => hasType(target, requiredType)))
     );
     if (index === -1) {
-      throw new Error("Недостаточно проверенных предложений для выбранного уровня.");
+      throw new Error("Недостаточно проверенных предложений для раунда.");
     }
 
     const [{ entry, targets }] = available.splice(index, 1);
@@ -87,17 +83,17 @@ function generateRound(level, previousIds = new Set()) {
   }
 
   const sentences = [];
-  for (let index = 0; index < level.doubles; index++) {
+  for (let index = 0; index < doubles; index++) {
     sentences.push(takeSentence(2));
   }
-  // Reserve one sentence per error type so every round covers its level's types.
-  for (const type of level.types) {
+  // Reserve one sentence per error type so every round contains all types.
+  for (const type of types) {
     sentences.push(takeSentence(1, type));
   }
-  for (let index = level.types.length; index < level.singles; index++) {
+  for (let index = types.length; index < singles; index++) {
     sentences.push(takeSentence(1));
   }
-  while (sentences.length < level.size) {
+  while (sentences.length < size) {
     sentences.push(takeSentence(0));
   }
   return shuffle(sentences);
@@ -126,7 +122,7 @@ function scoreRound(sentences, selectedWords) {
 
 const byId = id => document.getElementById(`grammar-${id}`);
 const setup = byId("setup");
-const form = byId("setup-form");
+const startButton = byId("start");
 const game = byId("game");
 const basketStage = byId("baskets");
 const list = byId("sentence-list");
@@ -139,11 +135,11 @@ const markMode = byId("mark-mode");
 const sentenceActions = byId("sentence-actions");
 const sentenceProgress = byId("sentence-progress");
 const advanceButton = byId("advance");
+const showAllButton = byId("show-all");
 const nextButton = byId("next");
-const changeLevelButton = byId("change-level");
+const backToStartButton = byId("back-to-start");
 const resultLabels = { found: "Найденная ошибка", missed: "Пропущенная ошибка", extra: "Лишняя отметка" };
 
-let levelKey = "easy";
 let roundNumber = 0;
 let sentences = [];
 let revealedCount = 0;
@@ -203,23 +199,33 @@ function renderSentence(sentence, index, showResults = false) {
   return row;
 }
 
-function revealSentence() {
-  const row = renderSentence(sentences[revealedCount], revealedCount);
-  if (revealedCount > 0) {
-    row.classList.add("sentence-entering");
-  }
-  list.append(row);
-  revealedCount++;
-  advanceButton.textContent = revealedCount === sentences.length ? "Проверить" : "Далее";
+function revealSentences(showAll = false) {
+  const end = showAll ? sentences.length : revealedCount + 1;
+  const rows = sentences.slice(revealedCount, end).map((sentence, offset) => {
+    const index = revealedCount + offset;
+    const row = renderSentence(sentence, index);
+    if (showAll) {
+      row.classList.add("sentence-entering", "sentence-entering--batch");
+      row.style.setProperty("--sentence-delay", `${Math.min(offset, 10) * 10}ms`);
+    } else if (index > 0) {
+      row.classList.add("sentence-entering");
+    }
+    return row;
+  });
+  list.append(...rows);
+  revealedCount += rows.length;
+  const fullyRevealed = revealedCount === sentences.length;
+  advanceButton.textContent = fullyRevealed ? "Проверить" : "Далее";
+  showAllButton.hidden = fullyRevealed;
   sentenceProgress.textContent = `Показано ${revealedCount} из ${sentences.length}`;
-  return row;
+  return rows[0];
 }
 
 function showSetup() {
   game.hidden = true;
   basketStage.hidden = true;
   setup.hidden = false;
-  changeLevelButton.hidden = true;
+  backToStartButton.hidden = true;
   focusHeading(byId("demo-title"));
 }
 
@@ -229,9 +235,8 @@ function focusHeading(element, scrollTarget = element, behavior = "auto") {
 }
 
 function beginRound() {
-  const level = levels[levelKey];
   const previousIds = new Set(sentences.map(sentence => sentence.id));
-  sentences = generateRound(level, previousIds);
+  sentences = generateRound(previousIds);
   revealedCount = 0;
   selectedWords.clear();
   confirmedWords.clear();
@@ -240,11 +245,11 @@ function beginRound() {
 
   selectionNumber.textContent = "0";
   markMode.setAttribute("aria-pressed", "false");
-  byId("round-meta").textContent = `Этап 1 из 2 · Раунд ${roundNumber} · ${level.name} уровень · ${level.size} предложений`;
+  byId("round-meta").textContent = `Этап 1 из 2 · Раунд ${roundNumber} · ${sentences.length} предложений`;
   byId("round-instructions").textContent = "Нажми на слово, чтобы отметить ошибку. Правый клик или режим «Отмечать верные» помечает слово серым. Повтори действие, чтобы снять отметку.";
   layout.classList.remove("is-result");
   list.replaceChildren();
-  revealSentence();
+  revealSentences();
 
   sentenceActions.hidden = false;
   resultPanel.hidden = true;
@@ -252,7 +257,7 @@ function beginRound() {
   setup.hidden = true;
   basketStage.hidden = true;
   game.hidden = false;
-  changeLevelButton.hidden = false;
+  backToStartButton.hidden = false;
   focusHeading(byId("game-title"), game);
 }
 
@@ -274,11 +279,8 @@ function checkRound() {
   focusHeading(resultTitle, game);
 }
 
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  levelKey = new FormData(form).get("level");
+startButton.addEventListener("click", () => {
   roundNumber = 0;
-  sentences = [];
   beginRound();
 });
 
@@ -330,14 +332,22 @@ advanceButton.addEventListener("click", event => {
     checkRound();
     return;
   }
-  const row = revealSentence();
+  const row = revealSentences();
   if (event.detail === 0) {
     row.querySelector("button")?.focus({ preventScroll: true });
   }
   sentenceActions.scrollIntoView({ block: "nearest" });
 });
 
-changeLevelButton.addEventListener("click", showSetup);
+showAllButton.addEventListener("click", () => {
+  const row = revealSentences(true);
+  if (row) {
+    row.querySelector("button")?.focus({ preventScroll: true });
+    row.scrollIntoView({ block: "nearest" });
+  }
+});
+
+backToStartButton.addEventListener("click", showSetup);
 nextButton.addEventListener("click", () => {
   if (basketStage.hidden) {
     openBasketBoard(sortingCards(sentences, selectedWords), spellingScore);

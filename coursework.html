@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css?v=coursework">
-  <link rel="stylesheet" href="coursework/demo/game.css?v=round-statistics">
+  <link rel="stylesheet" href="coursework/demo/game.css?v=unified-round">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="top" tabindex="-1">
@@ -57,38 +57,19 @@
         <section class="grammar-demo" id="grammar-demo" aria-labelledby="grammar-demo-title">
           <div class="grammar-demo__heading">
             <h2 id="grammar-demo-title" tabindex="-1">Демонстрация</h2>
-            <button class="button button--ghost button--small" id="grammar-change-level" type="button" hidden>Сменить уровень</button>
+            <button class="button button--ghost button--small" id="grammar-back-to-start" type="button" hidden>К началу игры</button>
           </div>
 
           <div id="grammar-setup">
             <div class="grammar-demo__intro">
-              <p>Отметь слова с ошибками, проверь ответы и разложи отмеченные слова по частям речи.</p>
+                <p>Найди ошибки в 20 предложениях. После проверки разложи отмеченные слова по частям речи.</p>
               <div class="grammar-demo__example">
                 <p>К кормушке <mark>прелетел</mark> воробей.</p>
                 <p>Правильно <strong>«прилетел»</strong></p>
               </div>
             </div>
 
-            <form class="grammar-demo__setup-form" id="grammar-setup-form">
-              <fieldset>
-                <legend>Выбери сложность</legend>
-                <div class="grammar-demo__levels">
-                  <label class="grammar-demo__level">
-                    <input type="radio" name="level" value="easy" checked>
-                    <span><strong>Лёгкий</strong><small>Заметные замены букв</small></span>
-                  </label>
-                  <label class="grammar-demo__level">
-                    <input type="radio" name="level" value="medium">
-                    <span><strong>Средний</strong><small>Приставки и перестановки букв</small></span>
-                  </label>
-                  <label class="grammar-demo__level">
-                    <input type="radio" name="level" value="hard">
-                    <span><strong>Сложный</strong><small>Безударные гласные и другие ошибки</small></span>
-                  </label>
-                </div>
-              </fieldset>
-              <button class="button" type="submit">Начать раунд</button>
-            </form>
+            <button class="button" id="grammar-start" type="button">Начать раунд</button>
           </div>
 
           <section id="grammar-game" aria-labelledby="grammar-game-title" hidden>
@@ -119,6 +100,7 @@
                 <ol class="sentence-list" id="grammar-sentence-list" aria-label="Предложения раунда"></ol>
                 <div class="grammar-demo__sentence-actions" id="grammar-sentence-actions">
                   <button class="button" id="grammar-advance" type="button" aria-controls="grammar-sentence-list">Далее</button>
+                  <button class="button button--ghost" id="grammar-show-all" type="button" aria-controls="grammar-sentence-list">Показать все предложения</button>
                   <span id="grammar-sentence-progress" role="status"></span>
                 </div>
               </div>
@@ -223,6 +205,6 @@
   <script src="js/menu.js" defer></script>
   <script src="coursework/demo/sentences.js?v=unstressed-vowels" defer></script>
   <script src="coursework/demo/baskets.js?v=round-statistics" defer></script>
-  <script src="coursework/demo/game.js?v=round-statistics" defer></script>
+  <script src="coursework/demo/game.js?v=unified-round" defer></script>
 </body>
 </html>
