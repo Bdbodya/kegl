@@ -378,7 +378,7 @@ ul.grammar-baskets__words {
   box-shadow: inset 0 -3px var(--basket-weave);
 }
 
-.grammar-baskets__bucket:has(.grammar-baskets__right) {
+.grammar-baskets__bucket--complete {
   --basket-edge: #80a771;
   --basket-rim: #4b7f4e;
   --basket-weave: #5483582b;

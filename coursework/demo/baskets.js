@@ -70,7 +70,7 @@ function createBasketBoard(root, continueRound) {
     list.setAttribute("aria-label", label);
     bucket.append(button, list);
     grid.append(bucket);
-    return [part, { button, list }];
+    return [part, { bucket, button, list }];
   }));
 
   const placed = new Set();
@@ -181,6 +181,14 @@ function createBasketBoard(root, continueRound) {
     check.disabled = placed.size !== cards.length;
   }
 
+  function updateCompletedBaskets() {
+    const remaining = cards.filter(card => !placed.has(card.id));
+    for (const [part, { bucket, list }] of buckets) {
+      const complete = list.childElementCount > 0 && !remaining.some(card => matchesBasket(card.parts, part));
+      bucket.classList.toggle("grammar-baskets__bucket--complete", complete);
+    }
+  }
+
   function canMoveCard(id) {
     return !checked && moving === null && nodes.has(id) && !placed.has(id);
   }
@@ -251,6 +259,7 @@ function createBasketBoard(root, continueRound) {
       placed.add(id);
       item.classList.add("grammar-baskets__right");
       button.removeAttribute("aria-pressed");
+      updateCompletedBaskets();
       updateProgress("Верно. ");
     } else {
       wrongAttempts++;
@@ -377,6 +386,7 @@ function createBasketBoard(root, continueRound) {
     }
     selectCard(null);
     updateProgress();
+    updateCompletedBaskets();
     empty.hidden = cards.length > 0;
     instructions.hidden = cards.length === 0;
     actions.hidden = false;
