@@ -204,6 +204,9 @@ function renderSentence(sentence, index, showResults = false) {
 
 function revealSentence() {
   const row = renderSentence(sentences[revealedCount], revealedCount);
+  if (revealedCount > 0) {
+    row.classList.add("sentence-entering");
+  }
   list.append(row);
   revealedCount++;
   advanceButton.textContent = revealedCount === sentences.length ? "Проверить" : "Далее";
