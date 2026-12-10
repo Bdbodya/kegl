@@ -3,7 +3,13 @@
 const levels = {
   easy: { name: "Лёгкий", size: 16, singles: 9, doubles: 1, types: ["sound", "vowel"] },
   medium: { name: "Средний", size: 18, singles: 9, doubles: 3, types: ["prefix", "swap"] },
-  hard: { name: "Сложный", size: 20, singles: 6, doubles: 6, types: ["sound", "vowel", "prefix", "swap"] }
+  hard: {
+    name: "Сложный",
+    size: 20,
+    singles: 6,
+    doubles: 6,
+    types: ["sound", "vowel", "prefix", "swap", "unstressed-ao", "unstressed-ei"]
+  }
 };
 
 const catalog = sentenceBank.map(([sentence, variants, annotatedParts], id) => {
