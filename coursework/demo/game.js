@@ -134,6 +134,10 @@ const playPanel = byId("play-panel");
 const resultPanel = byId("result-panel");
 const resultTitle = byId("result-title");
 const selectionNumber = byId("selection-count").querySelector("strong");
+const markMode = byId("mark-mode");
+const sentenceActions = byId("sentence-actions");
+const sentenceProgress = byId("sentence-progress");
+const advanceButton = byId("advance");
 const nextButton = byId("next");
 const changeLevelButton = byId("change-level");
 const resultLabels = { found: "Найденная ошибка", missed: "Пропущенная ошибка", extra: "Лишняя отметка" };
@@ -141,62 +145,70 @@ const resultLabels = { found: "Найденная ошибка", missed: "Про
 let levelKey = "easy";
 let roundNumber = 0;
 let sentences = [];
-let selectedWords = new Set();
+let revealedCount = 0;
+const selectedWords = new Set();
+const confirmedWords = new Set();
 let spellingScore;
 const openBasketBoard = createBasketBoard(basketStage, passed => passed ? showSetup() : beginRound());
 
-function renderSentences(showResults) {
-  const rows = sentences.map((sentence, index) => {
-    const row = document.createElement("li");
-    const number = document.createElement("span");
-    number.className = "sentence-number";
-    number.setAttribute("aria-hidden", "true");
-    number.textContent = String(index + 1).padStart(2, "0");
+function renderSentence(sentence, index, showResults = false) {
+  const row = document.createElement("li");
+  const number = document.createElement("span");
+  number.className = "sentence-number";
+  number.setAttribute("aria-hidden", "true");
+  number.textContent = String(index + 1).padStart(2, "0");
 
-    const content = document.createElement("p");
-    content.className = "sentence-text";
-    for (const token of sentence.tokens) {
-      if (!token.isWord) {
-        content.append(token.text);
-        continue;
-      }
-
-      if (!showResults) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "word";
-        button.dataset.token = token.id;
-        button.setAttribute("aria-pressed", "false");
-        button.textContent = token.text;
-        content.append(button);
-        continue;
-      }
-
-      const result = wordResult(token, selectedWords.has(token.id));
-      if (!result) {
-        content.append(token.text);
-        continue;
-      }
-
-      const mark = document.createElement("span");
-      mark.className = `result-word result-${result}`;
-      mark.textContent = token.text;
-      const label = document.createElement("span");
-      label.className = "visually-hidden";
-      label.textContent = ` (${resultLabels[result]})`;
-      mark.append(label);
-      if (token.error) {
-        const correction = document.createElement("span");
-        correction.className = "correction";
-        correction.textContent = ` → ${token.correct}`;
-        mark.append(correction);
-      }
-      content.append(mark);
+  const content = document.createElement("p");
+  content.className = "sentence-text";
+  for (const token of sentence.tokens) {
+    if (!token.isWord) {
+      content.append(token.text);
+      continue;
     }
-    row.append(number, content);
-    return row;
-  });
-  list.replaceChildren(...rows);
+
+    if (!showResults) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "word";
+      button.dataset.token = token.id;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = token.text;
+      content.append(button);
+      continue;
+    }
+
+    const result = wordResult(token, selectedWords.has(token.id));
+    if (!result && !confirmedWords.has(token.id)) {
+      content.append(token.text);
+      continue;
+    }
+
+    const mark = document.createElement("span");
+    mark.className = result ? `result-word result-${result}` : "word-confirmed";
+    mark.textContent = token.text;
+    const label = document.createElement("span");
+    label.className = "visually-hidden";
+    label.textContent = ` (${result ? resultLabels[result] : "Отмечено как верное"})`;
+    mark.append(label);
+    if (token.error) {
+      const correction = document.createElement("span");
+      correction.className = "correction";
+      correction.textContent = ` → ${token.correct}`;
+      mark.append(correction);
+    }
+    content.append(mark);
+  }
+  row.append(number, content);
+  return row;
+}
+
+function revealSentence() {
+  const row = renderSentence(sentences[revealedCount], revealedCount);
+  list.append(row);
+  revealedCount++;
+  advanceButton.textContent = revealedCount === sentences.length ? "Проверить" : "Далее";
+  sentenceProgress.textContent = `Показано ${revealedCount} из ${sentences.length}`;
+  return row;
 }
 
 function showSetup() {
@@ -216,16 +228,21 @@ function beginRound() {
   const level = levels[levelKey];
   const previousIds = new Set(sentences.map(sentence => sentence.id));
   sentences = generateRound(level, previousIds);
-  selectedWords = new Set();
+  revealedCount = 0;
+  selectedWords.clear();
+  confirmedWords.clear();
   spellingScore = null;
   roundNumber++;
 
   selectionNumber.textContent = "0";
+  markMode.setAttribute("aria-pressed", "false");
   byId("round-meta").textContent = `Этап 1 из 2 · Раунд ${roundNumber} · ${level.name} уровень · ${level.size} предложений`;
-  byId("round-instructions").textContent = "Нажми на слово, чтобы отметить его. Нажми ещё раз, чтобы снять отметку.";
+  byId("round-instructions").textContent = "Нажми на слово, чтобы отметить ошибку. Правый клик или режим «Отмечать верные» помечает слово серым. Повтори действие, чтобы снять отметку.";
   layout.classList.remove("is-result");
-  renderSentences(false);
+  list.replaceChildren();
+  revealSentence();
 
+  sentenceActions.hidden = false;
   resultPanel.hidden = true;
   playPanel.hidden = false;
   setup.hidden = true;
@@ -246,7 +263,8 @@ function checkRound() {
     ? "Ты нашёл все ошибки без лишних отметок."
     : "Посмотри, какие слова ты нашёл, пропустил или отметил по ошибке.";
   layout.classList.add("is-result");
-  renderSentences(true);
+  list.replaceChildren(...sentences.map((sentence, index) => renderSentence(sentence, index, true)));
+  sentenceActions.hidden = true;
   playPanel.hidden = true;
   resultPanel.hidden = false;
   focusHeading(resultTitle, game);
@@ -260,23 +278,61 @@ form.addEventListener("submit", event => {
   beginRound();
 });
 
-list.addEventListener("click", event => {
-  const button = event.target.closest("button[data-token]");
-  if (!button) {
-    return;
-  }
+function markWord(button, asCorrect) {
   const id = button.dataset.token;
-  const selected = !selectedWords.has(id);
-  if (selected) {
-    selectedWords.add(id);
-  } else {
+  if (asCorrect) {
+    if (!confirmedWords.delete(id)) {
+      confirmedWords.add(id);
+    }
     selectedWords.delete(id);
+  } else if (confirmedWords.has(id)) {
+    return;
+  } else if (!selectedWords.delete(id)) {
+    selectedWords.add(id);
   }
-  button.setAttribute("aria-pressed", String(selected));
+
+  const confirmed = confirmedWords.has(id);
+  button.classList.toggle("word-confirmed", confirmed);
+  button.setAttribute("aria-pressed", String(selectedWords.has(id)));
+  if (confirmed) {
+    button.setAttribute("aria-describedby", "grammar-word-confirmed");
+  } else {
+    button.removeAttribute("aria-describedby");
+  }
   selectionNumber.textContent = selectedWords.size;
+}
+
+markMode.addEventListener("click", () => {
+  markMode.setAttribute("aria-pressed", String(markMode.getAttribute("aria-pressed") !== "true"));
 });
 
-byId("check").addEventListener("click", checkRound);
+list.addEventListener("click", event => {
+  const button = event.target.closest("button[data-token]");
+  if (button) {
+    markWord(button, markMode.getAttribute("aria-pressed") === "true");
+  }
+});
+
+list.addEventListener("contextmenu", event => {
+  const button = event.target.closest("button[data-token]");
+  if (button) {
+    event.preventDefault();
+    markWord(button, true);
+  }
+});
+
+advanceButton.addEventListener("click", event => {
+  if (revealedCount === sentences.length) {
+    checkRound();
+    return;
+  }
+  const row = revealSentence();
+  if (event.detail === 0) {
+    row.querySelector("button")?.focus({ preventScroll: true });
+  }
+  sentenceActions.scrollIntoView({ block: "nearest" });
+});
+
 changeLevelButton.addEventListener("click", showSetup);
 nextButton.addEventListener("click", () => {
   if (basketStage.hidden) {

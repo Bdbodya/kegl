@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css?v=coursework">
-  <link rel="stylesheet" href="coursework/demo/game.css?v=basket-completion">
+  <link rel="stylesheet" href="coursework/demo/game.css?v=stepwise-sentences">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="top" tabindex="-1">
@@ -95,14 +95,15 @@
             <div class="grammar-demo__round-heading">
               <p class="grammar-demo__meta" id="grammar-round-meta"></p>
               <h3 id="grammar-game-title" tabindex="-1">Найди ошибки</h3>
-              <p id="grammar-round-instructions">Нажми на слово, чтобы отметить его. Нажми ещё раз, чтобы снять отметку.</p>
+              <p id="grammar-round-instructions"></p>
+              <span id="grammar-word-confirmed" hidden>Отмечено как верное</span>
             </div>
 
             <div class="grammar-demo__round" id="grammar-round-layout">
               <div class="grammar-demo__panel" role="group" aria-label="Управление раундом">
                 <div id="grammar-play-panel">
-                  <p id="grammar-selection-count" role="status">Отмечено слов: <strong>0</strong></p>
-                  <button class="button" id="grammar-check" type="button">Проверить</button>
+                  <p id="grammar-selection-count" role="status">Отмечено как ошибки: <strong>0</strong></p>
+                  <button class="button button--ghost button--small grammar-demo__mark-mode" id="grammar-mark-mode" type="button" aria-pressed="false">Отмечать верные</button>
                 </div>
                 <div id="grammar-result-panel" hidden>
                   <h4 id="grammar-result-title" tabindex="-1"></h4>
@@ -114,7 +115,13 @@
                   <button class="button" id="grammar-next" type="button" aria-controls="grammar-baskets">К корзинам</button>
                 </div>
               </div>
-              <ol class="sentence-list" id="grammar-sentence-list" aria-label="Предложения раунда"></ol>
+              <div class="grammar-demo__sentences">
+                <ol class="sentence-list" id="grammar-sentence-list" aria-label="Предложения раунда"></ol>
+                <div class="grammar-demo__sentence-actions" id="grammar-sentence-actions">
+                  <button class="button" id="grammar-advance" type="button" aria-controls="grammar-sentence-list">Далее</button>
+                  <span id="grammar-sentence-progress" role="status"></span>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -184,6 +191,6 @@
   <script src="js/menu.js" defer></script>
   <script src="coursework/demo/sentences.js?v=unstressed-vowels" defer></script>
   <script src="coursework/demo/baskets.js?v=basket-completion" defer></script>
-  <script src="coursework/demo/game.js?v=unstressed-vowels" defer></script>
+  <script src="coursework/demo/game.js?v=stepwise-sentences" defer></script>
 </body>
 </html>
