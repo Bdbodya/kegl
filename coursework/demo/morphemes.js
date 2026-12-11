@@ -19,17 +19,16 @@ function createMorphemeQuiz(root, continueRound) {
   const results = get("results");
   const resultsTitle = get("results-title");
   const finish = get("finish");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const labels = Object.entries(morphemeLabels);
   const shortcuts = new Map(labels.map(([part]) => [morphemeShortcuts[part].toLowerCase(), part]));
   const buttons = new Map(labels.map(([part, label]) => {
     const button = document.createElement("button");
-    const key = document.createElement("kbd");
-    key.textContent = morphemeShortcuts[part];
-    button.className = "button button--ghost grammar-morphemes__choice";
+    button.className = "grammar-morphemes__choice";
     button.type = "button";
-    button.setAttribute("aria-keyshortcuts", key.textContent);
-    key.setAttribute("aria-hidden", "true");
-    button.append(makeMorphemeSymbol(part), label, key);
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-keyshortcuts", morphemeShortcuts[part]);
+    button.append(makeMorphemeSymbol(part));
     button.addEventListener("click", () => answer(part));
     choices.append(button);
     return [part, button];
@@ -42,6 +41,36 @@ function createMorphemeQuiz(root, continueRound) {
   let earlierStagesPassed = false;
   let passed = false;
   let answerTimer = null;
+  let wordMotion = null;
+  const firstWordObserver = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .75) {
+      return;
+    }
+    firstWordObserver.unobserve(word);
+    if (!root.hidden && wordMotion?.playState === "paused") {
+      wordMotion.play();
+    }
+  }, { threshold: .75 });
+
+  function animateWord(entering) {
+    wordMotion?.cancel();
+    wordMotion = null;
+    if (reducedMotion.matches || !word.animate) {
+      return null;
+    }
+
+    const edge = {
+      opacity: .38,
+      transform: `translateX(${entering ? "-" : ""}1.6rem) scale(.88)`
+    };
+    const center = { opacity: 1, transform: "translateX(0) scale(1)" };
+    wordMotion = word.animate(entering ? [edge, center] : [center, edge], {
+      duration: 280,
+      easing: entering ? "ease-out" : "ease-in",
+      fill: entering ? "none" : "forwards"
+    });
+    return wordMotion;
+  }
 
   function showWord() {
     word.textContent = words[index].text;
@@ -52,6 +81,12 @@ function createMorphemeQuiz(root, continueRound) {
     for (const button of buttons.values()) {
       button.removeAttribute("data-answer");
       button.removeAttribute("aria-disabled");
+    }
+    const entrance = animateWord(true);
+    if (index === 0 && entrance) {
+      entrance.pause();
+      entrance.currentTime = 0;
+      firstWordObserver.observe(word);
     }
   }
 
@@ -108,7 +143,16 @@ function createMorphemeQuiz(root, continueRound) {
     feedback.dataset.answer = outcome;
     feedback.textContent = `${correct ? "Верно" : "Правильный ответ"} — ${morphemeLabels[part].toLowerCase()}. Правильное написание — «${current.correct}».`;
 
-    answerTimer = window.setTimeout(() => {
+    answerTimer = window.setTimeout(async () => {
+      if (!root.hidden) {
+        const exit = animateWord(false);
+        if (exit) {
+          await exit.finished.catch(() => {});
+          if (wordMotion !== exit) {
+            return;
+          }
+        }
+      }
       answerTimer = null;
       if (root.hidden) {
         return;
@@ -143,6 +187,9 @@ function createMorphemeQuiz(root, continueRound) {
   return (roundWords, previousPassed) => {
     window.clearTimeout(answerTimer);
     answerTimer = null;
+    firstWordObserver.unobserve(word);
+    wordMotion?.cancel();
+    wordMotion = null;
     words = roundWords;
     index = 0;
     correctCount = 0;

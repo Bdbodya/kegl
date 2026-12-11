@@ -603,38 +603,36 @@ ul.grammar-baskets__words {
 .grammar-morphemes {
   margin-top: 1.75rem;
   border-top: 1px solid var(--line);
+  overflow-x: clip;
 }
 
 .grammar-morphemes__play {
-  padding: clamp(.55rem, 3vw, 1.2rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg);
+  padding-block: .2rem .8rem;
   text-align: center;
 }
 
 .grammar-morphemes__choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.3rem, 2vw, .65rem);
-  max-width: 34rem;
-  margin-inline: auto;
+  display: flex;
+  justify-content: center;
+  gap: clamp(.55rem, 4vw, 1.75rem);
 }
 
 .grammar-morphemes__choice {
-  flex-direction: column;
-  gap: .45rem;
-  padding: .65rem .15rem;
-  font-size: clamp(.73rem, 3.2vw, .95rem);
-  background: var(--surface);
+  display: grid;
+  place-items: center;
+  min-width: 3.5rem;
+  min-height: 2.75rem;
+  padding: .4rem;
+  border-radius: 6px;
+  color: var(--answer-ink, var(--ink));
 }
 
-.grammar-morphemes__choice kbd {
-  min-width: 1.4rem;
-  padding: .15rem .25rem;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font: 600 .78rem/1 var(--font);
+.grammar-morphemes__choice:hover:not([aria-disabled="true"]) {
+  color: var(--accent);
+}
+
+.grammar-morphemes__choice[aria-disabled="true"] {
+  cursor: default;
 }
 
 .grammar-morphemes__symbol {
@@ -666,6 +664,17 @@ ul.grammar-baskets__words {
   transform: translateX(-50%) rotate(45deg);
 }
 
+.grammar-morphemes__choice .grammar-morphemes__symbol {
+  width: 2.5rem;
+  height: .85rem;
+}
+
+.grammar-morphemes__choice .grammar-morphemes__symbol--suffix::before {
+  top: .25rem;
+  width: .85rem;
+  height: .85rem;
+}
+
 .grammar-morphemes__progress {
   margin-top: .9rem;
   color: var(--muted);
@@ -673,6 +682,9 @@ ul.grammar-baskets__words {
 }
 
 .grammar-morphemes__word {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
   padding-block: .6em .2em;
   font-size: clamp(1.45rem, 6vw, 3rem);
   font-weight: 700;
@@ -690,7 +702,6 @@ ul.grammar-baskets__words {
   --answer-surface: var(--word-missed);
 }
 
-.grammar-morphemes__choice[data-answer],
 .grammar-morphemes__marked {
   color: var(--answer-ink);
   background: var(--answer-surface);
