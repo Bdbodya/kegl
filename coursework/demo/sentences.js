@@ -3,6 +3,18 @@
 // Each variant links a word in the original sentence to a reviewed misspelling.
 // Третий элемент — части речи по порядку слов в исходном предложении. / отмечает допустимые варианты.
 const sentenceBank = [
+  ["Заботливый брат укрыл малыша пледом.", [["Заботливый", "Заботлевый", "unstressed-ei"]], "adjective noun verb noun noun"],
+  ["Находчивая девочка придумала выход.", [["Находчивая", "Находчевая", "unstressed-ei"]], "adjective noun verb noun"],
+  ["Переменчивый ветер стих к вечеру.", [["Переменчивый", "Переменчевый", "unstressed-ei"]], "adjective noun verb preposition noun"],
+  ["Непоседливый щенок бегал по двору.", [["Непоседливый", "Непоседлевый", "unstressed-ei"]], "adjective noun verb preposition noun"],
+  ["Забывчивый ученик оставил тетрадь дома.", [["Забывчивый", "Забывчевый", "unstressed-ei"]], "adjective noun verb noun adverb"],
+  ["Садовник заметил беловатый налёт на ветках.", [["беловатый", "белаватый", "unstressed-ao"]], "noun verb adjective noun preposition noun"],
+  ["К вечеру над лесом повис сероватый туман.", [["сероватый", "сераватый", "unstressed-ao"]], "preposition noun preposition noun verb adjective noun"],
+  ["В коробке звенел маленький колокольчик.", [["колокольчик", "колокольчек", "unstressed-ei"]], "preposition noun verb adjective noun"],
+  ["Охотник нашёл в лесу лисёнка.", [["лисёнка", "лисонка", "vowel"]], "noun verb preposition noun noun"],
+  ["На стебле дрожал беленький цветок.", [["беленький", "белинький", "unstressed-ei"]], "preposition noun verb adjective noun"],
+  ["Медвежонок медленно подошёл к воде.", [["Медвежонок", "Медвежёнок", "vowel"]], "noun adverb verb preposition noun"],
+  ["Турист достал из кармана блокнотик.", [["блокнотик", "блокнотек", "unstressed-ei"]], "noun verb preposition noun noun"],
   ["На столике лежали ключик и открытка.", [["столике", "столеке", "unstressed-ei"], ["ключик", "ключек", "unstressed-ei"]], "preposition noun verb noun conjunction noun"],
   ["Мастер починил старый замочек.", [["замочек", "замочик", "unstressed-ei"]], "noun verb adjective noun"],
   ["Бабушка положила на блюдце кусочек пирога.", [["кусочек", "кусочик", "unstressed-ei"]], "noun verb preposition noun noun noun"],

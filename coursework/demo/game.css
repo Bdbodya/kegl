@@ -406,6 +406,42 @@ ul.grammar-baskets__words {
   pointer-events: none;
 }
 
+.grammar-baskets__bucket--complete::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -.5rem -.12rem auto;
+  height: .86rem;
+  border: 1px solid var(--basket-rim);
+  border-radius: .65rem .65rem .3rem .3rem;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7px, var(--basket-weave) 7px 9px),
+    linear-gradient(var(--basket-light), var(--basket-dark));
+  box-shadow: 0 2px 2px #1c542633, inset 0 2px #ffffff55;
+  pointer-events: none;
+}
+
+.grammar-baskets .grammar-baskets__bucket--complete .grammar-baskets__basket-button {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grammar-baskets__bucket--complete::after {
+    animation: grammar-basket-lid-close 240ms ease-out;
+  }
+}
+
+@keyframes grammar-basket-lid-close {
+  from {
+    opacity: 0;
+    transform: translateY(-.65rem) rotate(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .grammar-baskets__bucket .grammar-baskets__words {
   margin-block: .16rem 0;
   scrollbar-width: thin;

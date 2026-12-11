@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css?v=coursework">
-  <link rel="stylesheet" href="coursework/demo/game.css?v=morpheme-shortcuts">
+  <link rel="stylesheet" href="coursework/demo/game.css?v=suffix-baskets">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="top" tabindex="-1">
@@ -62,7 +62,7 @@
 
           <div id="grammar-setup">
             <div class="grammar-demo__intro">
-              <p>Найди ошибки в 20 предложениях, разложи отмеченные слова по частям речи и определи, в какой части слова была ошибка.</p>
+              <p>Найди ошибки в 20 предложениях, разложи слова по частям речи и определи, в какой части слова была ошибка.</p>
               <div class="grammar-demo__example">
                 <p>К кормушке <mark>прелетел</mark> воробей.</p>
                 <p>Правильно <strong>«прилетел»</strong></p>
@@ -111,11 +111,12 @@
             <div class="grammar-demo__round-heading">
               <p class="grammar-demo__meta">Этап 2 из 3</p>
               <h3 id="grammar-baskets-title" tabindex="-1">Корзины частей речи</h3>
-              <p id="grammar-sort-instructions">Нажми на слово, затем на корзину. Можно также перетащить карточку.</p>
+              <p id="grammar-sort-instructions">Разложи все слова с ошибками и слова, которые ты отметил как ошибочные. Нажми на слово и корзину или перетащи карточку.</p>
+              <span id="grammar-basket-filled" hidden>Корзина заполнена</span>
             </div>
             <div class="grammar-baskets__pool">
-              <h4>Отмеченные слова</h4>
-              <p id="grammar-sort-empty" hidden>В тесте ты не отметил ни одного слова. Можно перейти к разбору слов.</p>
+              <h4>Слова для распределения</h4>
+              <p id="grammar-sort-empty" hidden>В этом раунде нет слов для распределения.</p>
               <ul class="grammar-baskets__words" id="grammar-unsorted" aria-label="Слова для распределения"></ul>
             </div>
             <ul class="grammar-baskets__grid" id="grammar-basket-grid" aria-label="Корзины по частям речи"></ul>
@@ -250,10 +251,10 @@
   </footer>
 
   <script src="js/menu.js" defer></script>
-  <script src="coursework/demo/sentences.js?v=morphemes" defer></script>
-  <script src="coursework/demo/morpheme-data.js?v=morphemes" defer></script>
-  <script src="coursework/demo/baskets.js?v=morphemes" defer></script>
+  <script src="coursework/demo/sentences.js?v=suffix-baskets" defer></script>
+  <script src="coursework/demo/morpheme-data.js?v=suffix-baskets" defer></script>
+  <script src="coursework/demo/baskets.js?v=suffix-baskets" defer></script>
   <script src="coursework/demo/morphemes.js?v=morpheme-motion" defer></script>
-  <script src="coursework/demo/game.js?v=morphemes" defer></script>
+  <script src="coursework/demo/game.js?v=suffix-baskets" defer></script>
 </body>
 </html>

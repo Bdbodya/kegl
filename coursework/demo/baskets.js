@@ -23,7 +23,7 @@ function sortingCards(sentences, selectedWords) {
   return sentences.flatMap((sentence, number) => {
     const corrected = sentence.tokens.map(token => token.correct);
     return sentence.tokens.flatMap((token, index) => {
-      if (!token.isWord || !selectedWords.has(token.id)) {
+      if (!token.isWord || (!token.error && !selectedWords.has(token.id))) {
         return [];
       }
       return [{
@@ -91,7 +91,7 @@ function createBasketBoard(root, continueRound) {
     list.setAttribute("aria-label", label);
     bucket.append(button, list);
     grid.append(bucket);
-    return [part, { bucket, button, list }];
+    return [part, { bucket, button, list, complete: false }];
   }));
 
   const placed = new Map();
@@ -191,8 +191,8 @@ function createBasketBoard(root, continueRound) {
     nodes.get(active)?.button.setAttribute("aria-pressed", "false");
     active = id;
     nodes.get(active)?.button.setAttribute("aria-pressed", "true");
-    for (const { button } of buckets.values()) {
-      button.disabled = active === null;
+    for (const { button, complete } of buckets.values()) {
+      button.disabled = active === null || complete;
     }
   }
 
@@ -203,9 +203,16 @@ function createBasketBoard(root, continueRound) {
 
   function updateCompletedBaskets() {
     const remaining = cards.filter(card => !placed.has(card.id));
-    for (const [part, { bucket, list }] of buckets) {
-      const complete = list.childElementCount > 0 && !remaining.some(card => matchesBasket(card.parts, part));
-      bucket.classList.toggle("grammar-baskets__bucket--complete", complete);
+    for (const [part, basket] of buckets) {
+      const { bucket, button, list } = basket;
+      basket.complete = list.childElementCount > 0 && !remaining.some(card => matchesBasket(card.parts, part));
+      bucket.classList.toggle("grammar-baskets__bucket--complete", basket.complete);
+      if (basket.complete) {
+        button.disabled = true;
+        button.setAttribute("aria-describedby", "grammar-basket-filled");
+      } else {
+        button.removeAttribute("aria-describedby");
+      }
     }
   }
 
@@ -260,7 +267,8 @@ function createBasketBoard(root, continueRound) {
   }
 
   async function moveCard(id, part) {
-    if (!canMoveCard(id)) {
+    const basket = buckets.get(part);
+    if (!canMoveCard(id) || basket.complete) {
       return;
     }
     const { item, button, parts } = nodes.get(id);
@@ -270,7 +278,7 @@ function createBasketBoard(root, continueRound) {
     selectCard(null);
     button.draggable = false;
     button.disabled = true;
-    await slideCard(item, button, buckets.get(part).list, 220);
+    await slideCard(item, button, basket.list, 220);
     if (moving !== item) {
       return;
     }
@@ -347,9 +355,10 @@ function createBasketBoard(root, continueRound) {
     event.dataTransfer.setData("text/plain", word.querySelector("strong").textContent);
   });
   root.addEventListener("dragover", event => {
-    if (dragged && event.target.closest("[data-drop-target]")) {
+    const target = event.target.closest("[data-drop-target]");
+    if (dragged && target) {
       event.preventDefault();
-      event.dataTransfer.dropEffect = "move";
+      event.dataTransfer.dropEffect = buckets.get(target.dataset.dropTarget).complete ? "none" : "move";
     }
   });
   root.addEventListener("drop", event => {

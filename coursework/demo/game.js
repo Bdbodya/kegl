@@ -3,6 +3,7 @@
 const roundConfig = {
   size: 20,
   doubles: 3,
+  suffixes: 3,
   types: ["sound", "vowel", "prefix", "swap", "unstressed-ao", "unstressed-ei"]
 };
 
@@ -36,7 +37,7 @@ function shuffle(items) {
 }
 
 function generateRound(previousIds = new Set()) {
-  const { size, doubles, types } = roundConfig;
+  const { size, doubles, suffixes, types } = roundConfig;
   const available = shuffle(catalog.map(entry => ({
     entry,
     targets: entry.tokens.map((token, index) => ({
@@ -87,11 +88,12 @@ function generateRound(previousIds = new Set()) {
   }
   // Reserve one sentence per error type so every round contains all types.
   for (const type of types) {
-    sentences.push(takeSentence(1, variant => variant.type === type));
+    sentences.push(takeSentence(1, variant =>
+      variant.type === type && (type !== "vowel" || variant.morpheme.part === "root")
+    ));
   }
-  // Keep the remaining three single-error sentences balanced across word parts.
-  for (const part of Object.keys(morphemeLabels)) {
-    sentences.push(takeSentence(1, variant => variant.morpheme.part === part));
+  for (let index = 0; index < suffixes; index++) {
+    sentences.push(takeSentence(1, variant => variant.morpheme.part === "suffix"));
   }
   while (sentences.length < size) {
     sentences.push(takeSentence(0));
@@ -131,6 +133,7 @@ const layout = byId("round-layout");
 const playPanel = byId("play-panel");
 const resultPanel = byId("result-panel");
 const resultTitle = byId("result-title");
+const roundInstructions = byId("round-instructions");
 const selectionNumber = byId("selection-count").querySelector("strong");
 const markMode = byId("mark-mode");
 const sentenceActions = byId("sentence-actions");
@@ -256,9 +259,8 @@ function beginRound() {
   roundNumber++;
 
   selectionNumber.textContent = "0";
-  markMode.setAttribute("aria-pressed", "false");
+  setMarkMode(false);
   byId("round-meta").textContent = `Этап 1 из 3 · Раунд ${roundNumber} · ${sentences.length} предложений`;
-  byId("round-instructions").textContent = "Нажми на слово, чтобы отметить ошибку. Правый клик или режим «Отмечать верные» помечает слово серым. Повтори действие, чтобы снять отметку.";
   layout.classList.remove("is-result");
   list.replaceChildren();
   revealSentences();
@@ -281,7 +283,7 @@ function checkRound() {
   byId("found-count").textContent = spellingScore.found;
   byId("missed-count").textContent = spellingScore.missed;
   byId("extra-count").textContent = spellingScore.extra;
-  byId("round-instructions").textContent = spellingPassed
+  roundInstructions.textContent = spellingPassed
     ? "Ты нашёл все ошибки без лишних отметок."
     : "Посмотри, какие слова ты нашёл, пропустил или отметил по ошибке.";
   layout.classList.add("is-result");
@@ -321,14 +323,23 @@ function markWord(button, asCorrect) {
   selectionNumber.textContent = selectedWords.size;
 }
 
-markMode.addEventListener("click", () => {
-  markMode.setAttribute("aria-pressed", String(markMode.getAttribute("aria-pressed") !== "true"));
-});
+function marksCorrectWithLeftClick() {
+  return markMode.getAttribute("aria-pressed") === "true";
+}
+
+function setMarkMode(asCorrect) {
+  markMode.setAttribute("aria-pressed", String(asCorrect));
+  roundInstructions.textContent = asCorrect
+    ? "Левый клик помечает верное слово серым, правый отмечает ошибку. Повтори действие, чтобы снять отметку."
+    : "Левый клик отмечает ошибку, правый помечает верное слово серым. Повтори действие, чтобы снять отметку.";
+}
+
+markMode.addEventListener("click", () => setMarkMode(!marksCorrectWithLeftClick()));
 
 list.addEventListener("click", event => {
   const button = event.target.closest("button[data-token]");
   if (button) {
-    markWord(button, markMode.getAttribute("aria-pressed") === "true");
+    markWord(button, marksCorrectWithLeftClick());
   }
 });
 
@@ -336,7 +347,7 @@ list.addEventListener("contextmenu", event => {
   const button = event.target.closest("button[data-token]");
   if (button) {
     event.preventDefault();
-    markWord(button, true);
+    markWord(button, !marksCorrectWithLeftClick());
   }
 });
 
