@@ -606,6 +606,24 @@ ul.grammar-baskets__words {
   overflow-x: clip;
 }
 
+.grammar-morphemes__meta,
+.grammar-morphemes__shortcut-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .8rem;
+}
+
+.grammar-morphemes__shortcut-hint {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.grammar-morphemes__shortcut-hint kbd {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .grammar-morphemes__play {
   padding-block: .2rem .8rem;
   text-align: center;
