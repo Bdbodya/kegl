@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css?v=coursework">
-  <link rel="stylesheet" href="coursework/demo/game.css?v=unified-round">
+  <link rel="stylesheet" href="coursework/demo/game.css?v=morphemes">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="top" tabindex="-1">
@@ -62,7 +62,7 @@
 
           <div id="grammar-setup">
             <div class="grammar-demo__intro">
-                <p>Найди ошибки в 20 предложениях. После проверки разложи отмеченные слова по частям речи.</p>
+              <p>Найди ошибки в 20 предложениях, разложи отмеченные слова по частям речи и определи, в какой части слова была ошибка.</p>
               <div class="grammar-demo__example">
                 <p>К кормушке <mark>прелетел</mark> воробей.</p>
                 <p>Правильно <strong>«прилетел»</strong></p>
@@ -109,22 +109,22 @@
 
           <section class="grammar-baskets" id="grammar-baskets" aria-labelledby="grammar-baskets-title" hidden>
             <div class="grammar-demo__round-heading">
-              <p class="grammar-demo__meta">Этап 2 из 2</p>
+              <p class="grammar-demo__meta">Этап 2 из 3</p>
               <h3 id="grammar-baskets-title" tabindex="-1">Корзины частей речи</h3>
               <p id="grammar-sort-instructions">Нажми на слово, затем на корзину. Можно также перетащить карточку.</p>
             </div>
             <div class="grammar-baskets__pool">
               <h4>Отмеченные слова</h4>
-              <p id="grammar-sort-empty" hidden>В тесте ты не отметил ни одного слова. Можно перейти к итогам.</p>
+              <p id="grammar-sort-empty" hidden>В тесте ты не отметил ни одного слова. Можно перейти к разбору слов.</p>
               <ul class="grammar-baskets__words" id="grammar-unsorted" aria-label="Слова для распределения"></ul>
             </div>
             <ul class="grammar-baskets__grid" id="grammar-basket-grid" aria-label="Корзины по частям речи"></ul>
             <div class="grammar-baskets__toolbar" id="grammar-sort-actions">
               <p id="grammar-sort-progress" role="status"></p>
-              <button class="button" id="grammar-check-baskets" type="button">К итогам</button>
+              <button class="button" id="grammar-check-baskets" type="button" aria-controls="grammar-morphemes">К частям слова</button>
             </div>
             <div class="grammar-baskets__summary" id="grammar-final-score" hidden>
-              <h4 id="grammar-final-title" tabindex="-1"></h4>
+              <h4>Итоги поиска и сортировки</h4>
               <dl class="grammar-score__metrics">
                 <div class="grammar-score__positive">
                   <dt>Найдено ошибок</dt>
@@ -162,7 +162,47 @@
                   <tbody id="grammar-final-parts"></tbody>
                 </table>
               </div>
-              <button class="button" id="grammar-finish-round" type="button">Новый раунд</button>
+            </div>
+          </section>
+
+          <section class="grammar-morphemes" id="grammar-morphemes" aria-labelledby="grammar-morpheme-title" hidden>
+            <div class="grammar-demo__round-heading">
+              <p class="grammar-demo__meta">Этап 3 из 3</p>
+              <h3 id="grammar-morpheme-title" tabindex="-1">В какой части слова ошибка?</h3>
+            </div>
+            <div class="grammar-morphemes__play" id="grammar-morpheme-play">
+              <div class="grammar-morphemes__choices" id="grammar-morpheme-choices" role="group" aria-label="Выбери часть слова"></div>
+              <p class="grammar-morphemes__progress" id="grammar-morpheme-progress" role="status"></p>
+              <p class="grammar-morphemes__word" id="grammar-morpheme-word" aria-live="polite"></p>
+              <p class="grammar-morphemes__feedback" id="grammar-morpheme-feedback" role="status"></p>
+            </div>
+            <div class="grammar-baskets__summary" id="grammar-morpheme-results" hidden>
+              <h4 id="grammar-morpheme-results-title" tabindex="-1"></h4>
+              <dl class="grammar-score__metrics">
+                <div class="grammar-score__positive">
+                  <dt>Часть слова определена верно</dt>
+                  <dd class="grammar-score__value" id="grammar-morpheme-rate"></dd>
+                  <dd class="grammar-score__detail" id="grammar-morpheme-count"></dd>
+                </div>
+                <div class="grammar-score__negative">
+                  <dt>Неверных ответов</dt>
+                  <dd class="grammar-score__value" id="grammar-morpheme-wrong"></dd>
+                </div>
+              </dl>
+              <h5 class="grammar-score__parts-title" id="grammar-morpheme-parts-title">По частям слова</h5>
+              <div class="grammar-score__table-wrap">
+                <table class="grammar-score__table grammar-morphemes__table" aria-labelledby="grammar-morpheme-parts-title">
+                  <thead>
+                    <tr>
+                      <th scope="col">Часть слова</th>
+                      <th scope="col" class="grammar-score__positive">Верно</th>
+                      <th scope="col" class="grammar-score__negative">Неверно</th>
+                    </tr>
+                  </thead>
+                  <tbody id="grammar-morpheme-parts"></tbody>
+                </table>
+              </div>
+              <button class="button" id="grammar-morpheme-finish" type="button">Новый раунд</button>
             </div>
           </section>
         </section>
@@ -203,8 +243,10 @@
   </footer>
 
   <script src="js/menu.js" defer></script>
-  <script src="coursework/demo/sentences.js?v=unstressed-vowels" defer></script>
-  <script src="coursework/demo/baskets.js?v=round-statistics" defer></script>
-  <script src="coursework/demo/game.js?v=unified-round" defer></script>
+  <script src="coursework/demo/sentences.js?v=morphemes" defer></script>
+  <script src="coursework/demo/morpheme-data.js?v=morphemes" defer></script>
+  <script src="coursework/demo/baskets.js?v=morphemes" defer></script>
+  <script src="coursework/demo/morphemes.js?v=morphemes" defer></script>
+  <script src="coursework/demo/game.js?v=morphemes" defer></script>
 </body>
 </html>

@@ -75,8 +75,6 @@ function createBasketBoard(root, continueRound) {
   const actions = get("sort-actions");
   const check = get("check-baskets");
   const finalScore = get("final-score");
-  const finalTitle = get("final-title");
-  const finish = get("finish-round");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const buckets = new Map(Object.entries(basketLabels).map(([part, label]) => {
@@ -107,7 +105,6 @@ function createBasketBoard(root, continueRound) {
   let moving = null;
   let animation = null;
   let checked = false;
-  let passed = false;
 
   function makeCard(card) {
     const item = document.createElement("li");
@@ -407,17 +404,12 @@ function createBasketBoard(root, continueRound) {
     hideContext();
     selectCard(null);
     const wrongAttempts = [...failedAttempts.values()].reduce((sum, count) => sum + count, 0);
-    passed = spelling.missed === 0 && spelling.extra === 0 && wrongAttempts === 0;
-    finalTitle.textContent = passed ? "Раунд пройден!" : "Итоги раунда";
     renderRoundStats(wrongAttempts);
-    finish.textContent = passed ? "Сыграть снова" : "Новый раунд";
     actions.hidden = true;
     instructions.hidden = true;
     finalScore.hidden = false;
-    finalTitle.focus({ preventScroll: true });
-    finalScore.scrollIntoView({ block: "start" });
+    continueRound(spelling.missed === 0 && spelling.extra === 0 && wrongAttempts === 0);
   });
-  finish.addEventListener("click", () => continueRound(passed));
 
   return (selected, spellingScore) => {
     hideContext();
@@ -427,7 +419,6 @@ function createBasketBoard(root, continueRound) {
     cards = selected;
     spelling = spellingScore;
     checked = false;
-    passed = false;
     dragged = null;
     placed.clear();
     failedAttempts.clear();

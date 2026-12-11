@@ -600,6 +600,148 @@ ul.grammar-baskets__words {
   border-bottom: 0;
 }
 
+.grammar-morphemes {
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.grammar-morphemes__play {
+  padding: clamp(.55rem, 3vw, 1.2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  text-align: center;
+}
+
+.grammar-morphemes__choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.3rem, 2vw, .65rem);
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.grammar-morphemes__choice {
+  flex-direction: column;
+  gap: .45rem;
+  padding: .65rem .15rem;
+  font-size: clamp(.73rem, 3.2vw, .95rem);
+  background: var(--surface);
+}
+
+.grammar-morphemes__choice kbd {
+  min-width: 1.4rem;
+  padding: .15rem .25rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: 600 .78rem/1 var(--font);
+}
+
+.grammar-morphemes__symbol {
+  position: relative;
+  display: inline-block;
+  width: 1.8rem;
+  height: .65rem;
+}
+
+.grammar-morphemes__symbol--prefix {
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+
+.grammar-morphemes__symbol--root {
+  border-top: 2px solid currentColor;
+  border-radius: 50% 50% 0 0;
+}
+
+.grammar-morphemes__symbol--suffix::before {
+  position: absolute;
+  top: .18rem;
+  left: 50%;
+  width: .62rem;
+  height: .62rem;
+  border-top: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.grammar-morphemes__progress {
+  margin-top: .9rem;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.grammar-morphemes__word {
+  padding-block: .6em .2em;
+  font-size: clamp(1.45rem, 6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.grammar-morphemes [data-answer="correct"] {
+  --answer-ink: #1c5426;
+  --answer-surface: var(--word-found);
+}
+
+.grammar-morphemes [data-answer="wrong"] {
+  --answer-ink: #86211d;
+  --answer-surface: var(--word-missed);
+}
+
+.grammar-morphemes__choice[data-answer],
+.grammar-morphemes__marked {
+  color: var(--answer-ink);
+  background: var(--answer-surface);
+}
+
+.grammar-morphemes__marked {
+  position: relative;
+  border-radius: .12em;
+}
+
+.grammar-morphemes__marked > .grammar-morphemes__symbol {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  margin-bottom: .07em;
+}
+
+.grammar-morphemes__feedback {
+  min-height: 3em;
+  margin-top: .45rem;
+  color: var(--answer-ink, var(--ink));
+  line-height: 1.4;
+}
+
+.grammar-morphemes__table {
+  min-width: 0;
+}
+
+.grammar-morphemes__table th:first-child {
+  position: static;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grammar-morphemes__marked > .grammar-morphemes__symbol {
+    animation: grammar-morpheme-mark 270ms ease-out;
+  }
+}
+
+@keyframes grammar-morpheme-mark {
+  from {
+    opacity: 0;
+    transform: translateY(-.45rem) scaleX(.7);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 660px) {
   .grammar-score__table-hint {
     display: block;

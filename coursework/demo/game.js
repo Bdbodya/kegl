@@ -2,7 +2,6 @@
 
 const roundConfig = {
   size: 20,
-  singles: 9,
   doubles: 3,
   types: ["sound", "vowel", "prefix", "swap", "unstressed-ao", "unstressed-ei"]
 };
@@ -18,7 +17,10 @@ const catalog = sentenceBank.map(([sentence, variants, annotatedParts], id) => {
       part: isWord ? parts[wordIndex++] : null,
       variants: variants
         .filter(([original]) => original === text)
-        .map(([, misspelling, type]) => ({ misspelling, type }))
+        .flatMap(([, misspelling, type]) => {
+          const morpheme = morphemeAnswers.get(`${text}:${misspelling}`);
+          return morpheme ? [{ misspelling, type, morpheme }] : [];
+        })
     };
   });
   return { id, tokens };
@@ -34,7 +36,7 @@ function shuffle(items) {
 }
 
 function generateRound(previousIds = new Set()) {
-  const { size, singles, doubles, types } = roundConfig;
+  const { size, doubles, types } = roundConfig;
   const available = shuffle(catalog.map(entry => ({
     entry,
     targets: entry.tokens.map((token, index) => ({
@@ -43,13 +45,9 @@ function generateRound(previousIds = new Set()) {
     })).filter(target => target.variants.length)
   }))).sort((a, b) => Number(previousIds.has(a.entry.id)) - Number(previousIds.has(b.entry.id)));
 
-  function hasType(target, type) {
-    return target.variants.some(variant => variant.type === type);
-  }
-
-  function takeSentence(errorCount, requiredType) {
+  function takeSentence(errorCount, accepts) {
     const index = available.findIndex(({ targets }) =>
-      targets.length >= errorCount && (!requiredType || targets.some(target => hasType(target, requiredType)))
+      targets.length >= errorCount && (!accepts || targets.some(target => target.variants.some(accepts)))
     );
     if (index === -1) {
       throw new Error("Недостаточно проверенных предложений для раунда.");
@@ -57,10 +55,10 @@ function generateRound(previousIds = new Set()) {
 
     const [{ entry, targets }] = available.splice(index, 1);
     const candidates = shuffle(targets);
-    if (requiredType) {
-      const requiredIndex = candidates.findIndex(target => hasType(target, requiredType));
+    if (accepts) {
+      const requiredIndex = candidates.findIndex(target => target.variants.some(accepts));
       const [required] = candidates.splice(requiredIndex, 1);
-      candidates.unshift({ ...required, variants: required.variants.filter(variant => variant.type === requiredType) });
+      candidates.unshift({ ...required, variants: required.variants.filter(accepts) });
     }
 
     const replacements = new Map(candidates.slice(0, errorCount).map(target => [
@@ -76,7 +74,8 @@ function generateRound(previousIds = new Set()) {
           correct: token.text,
           isWord: token.isWord,
           part: token.part,
-          error: variant?.type ?? null
+          error: variant?.type ?? null,
+          morpheme: variant?.morpheme ?? null
         };
       })
     };
@@ -88,10 +87,11 @@ function generateRound(previousIds = new Set()) {
   }
   // Reserve one sentence per error type so every round contains all types.
   for (const type of types) {
-    sentences.push(takeSentence(1, type));
+    sentences.push(takeSentence(1, variant => variant.type === type));
   }
-  for (let index = types.length; index < singles; index++) {
-    sentences.push(takeSentence(1));
+  // Keep the remaining three single-error sentences balanced across word parts.
+  for (const part of Object.keys(morphemeLabels)) {
+    sentences.push(takeSentence(1, variant => variant.morpheme.part === part));
   }
   while (sentences.length < size) {
     sentences.push(takeSentence(0));
@@ -125,6 +125,7 @@ const setup = byId("setup");
 const startButton = byId("start");
 const game = byId("game");
 const basketStage = byId("baskets");
+const morphemeStage = byId("morphemes");
 const list = byId("sentence-list");
 const layout = byId("round-layout");
 const playPanel = byId("play-panel");
@@ -146,7 +147,13 @@ let revealedCount = 0;
 const selectedWords = new Set();
 const confirmedWords = new Set();
 let spellingScore;
-const openBasketBoard = createBasketBoard(basketStage, passed => passed ? showSetup() : beginRound());
+const openMorphemes = createMorphemeQuiz(morphemeStage, passed => passed ? showSetup() : beginRound());
+const openBasketBoard = createBasketBoard(basketStage, passed => {
+  const words = sentences.flatMap(sentence => sentence.tokens.filter(token => token.error));
+  morphemeStage.hidden = false;
+  openMorphemes(words, passed);
+  focusHeading(byId("morpheme-title"), morphemeStage, stageScrollBehavior());
+});
 
 function renderSentence(sentence, index, showResults = false) {
   const row = document.createElement("li");
@@ -224,6 +231,7 @@ function revealSentences(showAll = false) {
 function showSetup() {
   game.hidden = true;
   basketStage.hidden = true;
+  morphemeStage.hidden = true;
   setup.hidden = false;
   backToStartButton.hidden = true;
   focusHeading(byId("demo-title"));
@@ -232,6 +240,10 @@ function showSetup() {
 function focusHeading(element, scrollTarget = element, behavior = "auto") {
   element.focus({ preventScroll: true });
   scrollTarget.scrollIntoView({ behavior, block: "start" });
+}
+
+function stageScrollBehavior() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 }
 
 function beginRound() {
@@ -245,7 +257,7 @@ function beginRound() {
 
   selectionNumber.textContent = "0";
   markMode.setAttribute("aria-pressed", "false");
-  byId("round-meta").textContent = `Этап 1 из 2 · Раунд ${roundNumber} · ${sentences.length} предложений`;
+  byId("round-meta").textContent = `Этап 1 из 3 · Раунд ${roundNumber} · ${sentences.length} предложений`;
   byId("round-instructions").textContent = "Нажми на слово, чтобы отметить ошибку. Правый клик или режим «Отмечать верные» помечает слово серым. Повтори действие, чтобы снять отметку.";
   layout.classList.remove("is-result");
   list.replaceChildren();
@@ -256,6 +268,7 @@ function beginRound() {
   playPanel.hidden = false;
   setup.hidden = true;
   basketStage.hidden = true;
+  morphemeStage.hidden = true;
   game.hidden = false;
   backToStartButton.hidden = false;
   focusHeading(byId("game-title"), game);
@@ -353,6 +366,5 @@ nextButton.addEventListener("click", () => {
     openBasketBoard(sortingCards(sentences, selectedWords), spellingScore);
     basketStage.hidden = false;
   }
-  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-  focusHeading(byId("baskets-title"), basketStage, behavior);
+  focusHeading(byId("baskets-title"), basketStage, stageScrollBehavior());
 });
