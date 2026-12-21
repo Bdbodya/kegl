@@ -9,7 +9,7 @@ function makeMorphemeSymbol(part) {
   return symbol;
 }
 
-function createMorphemeQuiz(root, continueRound) {
+function createMorphemeQuiz(root, recordStage, continueRound) {
   const get = name => root.querySelector(`#grammar-morpheme-${name}`);
   const choices = get("choices");
   const play = get("play");
@@ -38,7 +38,6 @@ function createMorphemeQuiz(root, continueRound) {
   let index = 0;
   let correctCount = 0;
   let byPart = new Map();
-  let earlierStagesPassed = false;
   let passed = false;
   let answerTimer = null;
   let wordMotion = null;
@@ -91,7 +90,7 @@ function createMorphemeQuiz(root, continueRound) {
   }
 
   function showResults() {
-    passed = earlierStagesPassed && correctCount === words.length;
+    passed = recordStage(correctCount === words.length) === 3;
     resultsTitle.textContent = passed ? "Раунд пройден!" : "Итоги разбора слов";
     get("rate").textContent = words.length ? percent.format(correctCount / words.length) : "—";
     get("count").textContent = `${correctCount} из ${words.length}`;
@@ -184,7 +183,7 @@ function createMorphemeQuiz(root, continueRound) {
   });
 
   finish.addEventListener("click", () => continueRound(passed));
-  return (roundWords, previousPassed) => {
+  return roundWords => {
     window.clearTimeout(answerTimer);
     answerTimer = null;
     firstWordObserver.unobserve(word);
@@ -194,7 +193,6 @@ function createMorphemeQuiz(root, continueRound) {
     index = 0;
     correctCount = 0;
     byPart = new Map(labels.map(([part]) => [part, { correct: 0, wrong: 0 }]));
-    earlierStagesPassed = previousPassed;
     results.hidden = true;
     play.hidden = false;
     showWord();

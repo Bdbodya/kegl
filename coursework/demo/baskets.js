@@ -65,7 +65,7 @@ function scoresByPart(wordResults, placed, failedAttempts) {
   return scores;
 }
 
-function createBasketBoard(root, continueRound) {
+function createBasketBoard(root, recordStage, continueRound) {
   const get = name => root.querySelector(`#grammar-${name}`);
   const grid = get("basket-grid");
   const unsorted = get("unsorted");
@@ -289,6 +289,9 @@ function createBasketBoard(root, continueRound) {
       button.removeAttribute("aria-pressed");
       updateCompletedBaskets();
       updateProgress("Верно. ");
+      if (!root.hidden && placed.size === cards.length) {
+        recordStage(failedAttempts.size === 0);
+      }
     } else {
       failedAttempts.set(id, (failedAttempts.get(id) ?? 0) + 1);
       item.classList.add("grammar-baskets__wrong");
@@ -417,7 +420,7 @@ function createBasketBoard(root, continueRound) {
     actions.hidden = true;
     instructions.hidden = true;
     finalScore.hidden = false;
-    continueRound(spelling.missed === 0 && spelling.extra === 0 && wrongAttempts === 0);
+    continueRound();
   });
 
   return (selected, spellingScore) => {

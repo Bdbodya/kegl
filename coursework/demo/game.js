@@ -145,18 +145,61 @@ const backToStartButton = byId("back-to-start");
 const resultLabels = { found: "Найденная ошибка", missed: "Пропущенная ошибка", extra: "Лишняя отметка" };
 
 let roundNumber = 0;
+let perfectStreak = 0;
 let sentences = [];
 let revealedCount = 0;
 const selectedWords = new Set();
 const confirmedWords = new Set();
 let spellingScore;
-const openMorphemes = createMorphemeQuiz(morphemeStage, passed => passed ? showSetup() : beginRound());
-const openBasketBoard = createBasketBoard(basketStage, passed => {
+const openMorphemes = createMorphemeQuiz(morphemeStage, recordStage, passed => passed ? showSetup() : beginRound());
+const openBasketBoard = createBasketBoard(basketStage, recordStage, () => {
   const words = sentences.flatMap(sentence => sentence.tokens.filter(token => token.error));
   morphemeStage.hidden = false;
-  openMorphemes(words, passed);
+  openMorphemes(words);
   focusHeading(byId("morpheme-title"), morphemeStage, stageScrollBehavior());
 });
+
+const announcements = new Map([
+  [2, { url: "coursework/demo/audio/double-kill.mp3" }],
+  [3, { url: "coursework/demo/audio/triple-kill.mp3" }]
+]);
+let audioContext;
+
+async function prepareAnnouncements() {
+  if (!window.AudioContext || location.protocol === "file:") {
+    return;
+  }
+  // Unlock audio on the player's click, before the final animations finish.
+  audioContext ??= new AudioContext();
+  await audioContext.resume();
+  await Promise.all(Array.from(announcements.values(), async clip => {
+    if (!clip.buffer) {
+      const response = await fetch(clip.url);
+      clip.buffer = await audioContext.decodeAudioData(await response.arrayBuffer());
+    }
+  }));
+}
+
+async function playAnnouncement(clip) {
+  if (!clip.buffer || audioContext.state !== "running") {
+    // Local file previews and browsers without Web Audio can play MP3 directly.
+    await new Audio(clip.url).play();
+    return;
+  }
+  const source = audioContext.createBufferSource();
+  source.buffer = clip.buffer;
+  source.connect(audioContext.destination);
+  source.start();
+}
+
+function recordStage(perfect) {
+  perfectStreak = perfect ? perfectStreak + 1 : 0;
+  const clip = announcements.get(perfectStreak);
+  if (clip) {
+    playAnnouncement(clip).catch(() => {});
+  }
+  return perfectStreak;
+}
 
 function renderSentence(sentence, index, showResults = false) {
   const row = document.createElement("li");
@@ -252,6 +295,7 @@ function stageScrollBehavior() {
 function beginRound() {
   const previousIds = new Set(sentences.map(sentence => sentence.id));
   sentences = generateRound(previousIds);
+  perfectStreak = 0;
   revealedCount = 0;
   selectedWords.clear();
   confirmedWords.clear();
@@ -279,6 +323,7 @@ function beginRound() {
 function checkRound() {
   spellingScore = scoreRound(sentences, selectedWords);
   const spellingPassed = spellingScore.missed === 0 && spellingScore.extra === 0;
+  recordStage(spellingPassed);
   resultTitle.textContent = "Итоги поиска";
   byId("found-count").textContent = spellingScore.found;
   byId("missed-count").textContent = spellingScore.missed;
@@ -374,6 +419,7 @@ showAllButton.addEventListener("click", () => {
 backToStartButton.addEventListener("click", showSetup);
 nextButton.addEventListener("click", () => {
   if (basketStage.hidden) {
+    prepareAnnouncements().catch(() => {});
     openBasketBoard(sortingCards(sentences, selectedWords), spellingScore);
     basketStage.hidden = false;
   }
