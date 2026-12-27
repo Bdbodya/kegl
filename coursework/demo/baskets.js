@@ -266,6 +266,22 @@ function createBasketBoard(root, recordStage, continueRound) {
     }
   }
 
+  function markPlaced(id, part) {
+    const { item, button } = nodes.get(id);
+    placed.set(id, part);
+    item.classList.add("grammar-baskets__right");
+    button.draggable = false;
+    button.removeAttribute("aria-pressed");
+  }
+
+  function updateAfterPlacement() {
+    updateCompletedBaskets();
+    updateProgress("Верно. ");
+    if (!root.hidden && placed.size === cards.length) {
+      recordStage(failedAttempts.size === 0);
+    }
+  }
+
   async function moveCard(id, part) {
     const basket = buckets.get(part);
     if (!canMoveCard(id) || basket.complete) {
@@ -284,14 +300,8 @@ function createBasketBoard(root, recordStage, continueRound) {
     }
 
     if (matchesBasket(parts, part)) {
-      placed.set(id, part);
-      item.classList.add("grammar-baskets__right");
-      button.removeAttribute("aria-pressed");
-      updateCompletedBaskets();
-      updateProgress("Верно. ");
-      if (!root.hidden && placed.size === cards.length) {
-        recordStage(failedAttempts.size === 0);
-      }
+      markPlaced(id, part);
+      updateAfterPlacement();
     } else {
       failedAttempts.set(id, (failedAttempts.get(id) ?? 0) + 1);
       item.classList.add("grammar-baskets__wrong");
@@ -408,7 +418,7 @@ function createBasketBoard(root, recordStage, continueRound) {
     get("final-parts").replaceChildren(...rows);
   }
 
-  check.addEventListener("click", () => {
+  function finish() {
     if (checked || placed.size !== cards.length) {
       return;
     }
@@ -421,9 +431,11 @@ function createBasketBoard(root, recordStage, continueRound) {
     instructions.hidden = true;
     finalScore.hidden = false;
     continueRound();
-  });
+  }
 
-  return (selected, spellingScore) => {
+  check.addEventListener("click", finish);
+
+  function open(selected, spellingScore, automatic) {
     hideContext();
     moving = null;
     animation?.cancel();
@@ -442,14 +454,27 @@ function createBasketBoard(root, recordStage, continueRound) {
     for (const card of cards) {
       const node = makeCard(card);
       nodes.set(card.id, node);
-      unsorted.append(node.item);
+      if (automatic) {
+        const part = basketPart(card.parts[0]);
+        buckets.get(part).list.append(node.item);
+        markPlaced(card.id, part);
+      } else {
+        unsorted.append(node.item);
+      }
     }
     selectCard(null);
-    updateProgress();
-    updateCompletedBaskets();
     empty.hidden = cards.length > 0;
     instructions.hidden = cards.length === 0;
     actions.hidden = false;
     finalScore.hidden = true;
-  };
+    if (automatic) {
+      updateAfterPlacement();
+      finish();
+    } else {
+      updateProgress();
+      updateCompletedBaskets();
+    }
+  }
+
+  return { open, finish };
 }

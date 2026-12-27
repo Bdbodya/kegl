@@ -117,6 +117,15 @@ function createMorphemeQuiz(root, recordStage, continueRound) {
     results.scrollIntoView({ block: "start" });
   }
 
+  function scoreAnswer(part, correct) {
+    const outcome = correct ? "correct" : "wrong";
+    if (correct) {
+      correctCount++;
+    }
+    byPart.get(part)[outcome]++;
+    return outcome;
+  }
+
   function answer(guess) {
     if (root.hidden || play.hidden || answerTimer !== null) {
       return;
@@ -124,11 +133,7 @@ function createMorphemeQuiz(root, recordStage, continueRound) {
     const current = words[index];
     const { part, before, mistake, after } = current.morpheme;
     const correct = guess === part;
-    const outcome = correct ? "correct" : "wrong";
-    if (correct) {
-      correctCount++;
-    }
-    byPart.get(part)[outcome]++;
+    const outcome = scoreAnswer(part, correct);
     for (const button of buttons.values()) {
       button.setAttribute("aria-disabled", "true");
     }
@@ -183,7 +188,7 @@ function createMorphemeQuiz(root, recordStage, continueRound) {
   });
 
   finish.addEventListener("click", () => continueRound(passed));
-  return roundWords => {
+  return (roundWords, automatic) => {
     window.clearTimeout(answerTimer);
     answerTimer = null;
     firstWordObserver.unobserve(word);
@@ -193,8 +198,15 @@ function createMorphemeQuiz(root, recordStage, continueRound) {
     index = 0;
     correctCount = 0;
     byPart = new Map(labels.map(([part]) => [part, { correct: 0, wrong: 0 }]));
-    results.hidden = true;
-    play.hidden = false;
-    showWord();
+    if (automatic) {
+      for (const { morpheme } of words) {
+        scoreAnswer(morpheme.part, true);
+      }
+      showResults();
+    } else {
+      results.hidden = true;
+      play.hidden = false;
+      showWord();
+    }
   };
 }

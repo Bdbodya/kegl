@@ -144,6 +144,15 @@ const nextButton = byId("next");
 const backToStartButton = byId("back-to-start");
 const resultLabels = { found: "Найденная ошибка", missed: "Пропущенная ошибка", extra: "Лишняя отметка" };
 
+const quickButton = byId("quick-open");
+const quickDialog = byId("quick");
+const quickForm = byId("quick-form");
+const quickAll = byId("quick-all");
+const quickApply = byId("quick-apply");
+const stageChoices = [...quickForm.querySelectorAll('input[name="stage"]')];
+const automaticStages = new Set();
+const stageResults = [];
+
 let roundNumber = 0;
 let perfectStreak = 0;
 let sentences = [];
@@ -152,12 +161,34 @@ const selectedWords = new Set();
 const confirmedWords = new Set();
 let spellingScore;
 const openMorphemes = createMorphemeQuiz(morphemeStage, recordStage, passed => passed ? showSetup() : beginRound());
-const openBasketBoard = createBasketBoard(basketStage, recordStage, () => {
-  const words = sentences.flatMap(sentence => sentence.tokens.filter(token => token.error));
+const basketBoard = createBasketBoard(basketStage, recordStage, showMorphemes);
+
+function errorWords() {
+  return sentences.flatMap(sentence => sentence.tokens.filter(token => token.error));
+}
+
+function showBaskets() {
+  if (basketStage.hidden) {
+    prepareAnnouncements().catch(() => {});
+  }
+  basketStage.hidden = false;
+  basketStage.querySelector(".grammar-demo__round-heading").prepend(quickButton);
+  const automatic = automaticStages.has(2);
+  basketBoard.open(sortingCards(sentences, selectedWords), spellingScore, automatic);
+  if (!automatic) {
+    focusHeading(byId("baskets-title"), basketStage, stageScrollBehavior());
+  }
+}
+
+function showMorphemes() {
   morphemeStage.hidden = false;
-  openMorphemes(words);
-  focusHeading(byId("morpheme-title"), morphemeStage, stageScrollBehavior());
-});
+  morphemeStage.querySelector(".grammar-demo__round-heading").prepend(quickButton);
+  const automatic = automaticStages.has(3);
+  openMorphemes(errorWords(), automatic);
+  if (!automatic) {
+    focusHeading(byId("morpheme-title"), morphemeStage, stageScrollBehavior());
+  }
+}
 
 const announcements = new Map([
   [2, { url: "coursework/demo/audio/double-kill.mp3" }],
@@ -180,23 +211,68 @@ async function prepareAnnouncements() {
   }));
 }
 
-async function playAnnouncement(clip) {
-  if (!clip.buffer || audioContext.state !== "running") {
-    // Local file previews and browsers without Web Audio can play MP3 directly.
-    await new Audio(clip.url).play();
+// Two stages can finish on the same click. Let the first voice line finish before the next.
+let playingAnnouncement = null;
+const announcementQueue = [];
+
+function stopAnnouncements() {
+  announcementQueue.length = 0;
+  const source = playingAnnouncement;
+  playingAnnouncement = null;
+  if (source instanceof HTMLAudioElement) {
+    source.pause();
+  } else {
+    source?.stop();
+  }
+}
+
+function playNextAnnouncement() {
+  if (playingAnnouncement || !announcementQueue.length) {
     return;
   }
-  const source = audioContext.createBufferSource();
-  source.buffer = clip.buffer;
-  source.connect(audioContext.destination);
-  source.start();
+  const clip = announcementQueue.shift();
+  const buffered = clip.buffer && audioContext.state === "running";
+  const source = buffered ? audioContext.createBufferSource() : new Audio(clip.url);
+  playingAnnouncement = source;
+  function finish() {
+    if (playingAnnouncement === source) {
+      playingAnnouncement = null;
+      playNextAnnouncement();
+    }
+  }
+  source.onended = finish;
+  if (buffered) {
+    source.buffer = clip.buffer;
+    source.connect(audioContext.destination);
+    source.start();
+  } else {
+    source.onerror = finish;
+    source.play().catch(finish);
+  }
 }
 
 function recordStage(perfect) {
+  stageResults.push(perfect);
+  if (stageResults.length === stageChoices.length) {
+    quickDialog.close();
+    quickButton.hidden = true;
+    const summary = byId("quick-summary");
+    const stages = [...automaticStages].sort();
+    summary.hidden = stages.length === 0;
+    if (stages.length === 1) {
+      summary.textContent = `Этап ${stages[0]} пройден автоматически`;
+    } else if (stages.length > 1) {
+      const subject = stages.length === stageChoices.length ? "Все этапы" : `Этапы ${stages.join(" и ")}`;
+      summary.textContent = `${subject} пройдены автоматически`;
+    }
+  } else if (quickDialog.open) {
+    updateQuickForm();
+  }
   perfectStreak = perfect ? perfectStreak + 1 : 0;
   const clip = announcements.get(perfectStreak);
   if (clip) {
-    playAnnouncement(clip).catch(() => {});
+    announcementQueue.push(clip);
+    playNextAnnouncement();
   }
   return perfectStreak;
 }
@@ -274,7 +350,17 @@ function revealSentences(showAll = false) {
   return rows[0];
 }
 
+function resetRoundProgress() {
+  stopAnnouncements();
+  perfectStreak = 0;
+  automaticStages.clear();
+  stageResults.length = 0;
+  quickButton.hidden = false;
+}
+
 function showSetup() {
+  resetRoundProgress();
+  byId("launch").append(quickButton);
   game.hidden = true;
   basketStage.hidden = true;
   morphemeStage.hidden = true;
@@ -295,7 +381,8 @@ function stageScrollBehavior() {
 function beginRound() {
   const previousIds = new Set(sentences.map(sentence => sentence.id));
   sentences = generateRound(previousIds);
-  perfectStreak = 0;
+  resetRoundProgress();
+  game.querySelector(".grammar-demo__round-heading").prepend(quickButton);
   revealedCount = 0;
   selectedWords.clear();
   confirmedWords.clear();
@@ -419,9 +506,88 @@ showAllButton.addEventListener("click", () => {
 backToStartButton.addEventListener("click", showSetup);
 nextButton.addEventListener("click", () => {
   if (basketStage.hidden) {
-    prepareAnnouncements().catch(() => {});
-    openBasketBoard(sortingCards(sentences, selectedWords), spellingScore);
-    basketStage.hidden = false;
+    showBaskets();
+  } else {
+    focusHeading(byId("baskets-title"), basketStage, stageScrollBehavior());
   }
-  focusHeading(byId("baskets-title"), basketStage, stageScrollBehavior());
+});
+
+function updateQuickForm() {
+  byId("quick-all-label").textContent = stageResults.length ? "Все оставшиеся этапы" : "Все этапы";
+  for (const [index, choice] of stageChoices.entries()) {
+    const status = choice.parentElement.querySelector("small");
+    choice.disabled = index < stageResults.length;
+    if (choice.disabled) {
+      choice.checked = stageResults[index];
+      status.textContent = choice.checked ? "Без ошибок" : "С ошибками";
+    } else {
+      status.textContent = "";
+    }
+  }
+  const available = stageChoices.filter(choice => !choice.disabled);
+  const selected = available.filter(choice => choice.checked);
+  quickAll.checked = selected.length === available.length;
+  quickAll.indeterminate = selected.length > 0 && !quickAll.checked;
+  quickApply.disabled = !selected.length && !available.some(choice => automaticStages.has(Number(choice.value)));
+}
+
+quickButton.addEventListener("click", () => {
+  for (const choice of stageChoices) {
+    choice.checked = automaticStages.has(Number(choice.value));
+  }
+  quickApply.textContent = setup.hidden ? "Применить" : "Начать раунд";
+  updateQuickForm();
+  quickDialog.showModal();
+});
+
+byId("quick-cancel").addEventListener("click", () => quickDialog.close());
+quickForm.addEventListener("change", event => {
+  if (event.target === quickAll) {
+    for (const choice of stageChoices) {
+      if (!choice.disabled) {
+        choice.checked = quickAll.checked;
+      }
+    }
+  }
+  updateQuickForm();
+});
+
+quickForm.addEventListener("submit", event => {
+  event.preventDefault();
+  quickDialog.close();
+  if (!setup.hidden) {
+    roundNumber = 0;
+    beginRound();
+  }
+  for (const choice of stageChoices.slice(stageResults.length)) {
+    const stage = Number(choice.value);
+    if (choice.checked) {
+      automaticStages.add(stage);
+    } else {
+      automaticStages.delete(stage);
+    }
+  }
+
+  // Keep the current sentences and any completed stages, even if a later stage is selected.
+  const nextStage = stageResults.length + 1;
+  if (!automaticStages.has(nextStage)) {
+    return;
+  }
+  if (nextStage === 1) {
+    selectedWords.clear();
+    confirmedWords.clear();
+    for (const token of errorWords()) {
+      selectedWords.add(token.id);
+    }
+    selectionNumber.textContent = selectedWords.size;
+    revealedCount = sentences.length;
+    checkRound();
+    showBaskets();
+  } else if (nextStage === 2) {
+    showBaskets();
+  } else if (morphemeStage.hidden) {
+    basketBoard.finish();
+  } else {
+    showMorphemes();
+  }
 });

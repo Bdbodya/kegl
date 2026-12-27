@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css?v=coursework">
-  <link rel="stylesheet" href="coursework/demo/game.css?v=suffix-baskets">
+  <link rel="stylesheet" href="coursework/demo/game.css?v=quick-check">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="top" tabindex="-1">
@@ -69,8 +69,30 @@
               </div>
             </div>
 
-            <button class="button" id="grammar-start" type="button">Начать раунд</button>
+            <div class="grammar-demo__launch" id="grammar-launch">
+              <button class="button" id="grammar-start" type="button">Начать раунд</button>
+              <button class="button button--ghost" id="grammar-quick-open" type="button" aria-haspopup="dialog" aria-controls="grammar-quick">Быстрая проверка</button>
+            </div>
           </div>
+
+          <dialog class="grammar-quick" id="grammar-quick" aria-labelledby="grammar-quick-title" aria-describedby="grammar-quick-hint">
+            <form id="grammar-quick-form">
+              <h3 id="grammar-quick-title">Быстрая проверка</h3>
+              <p id="grammar-quick-hint">Игра пройдёт выбранные этапы без ошибок. Остальные можно пройти вручную.</p>
+              <label class="grammar-quick__all">
+                <input type="checkbox" id="grammar-quick-all"> <span id="grammar-quick-all-label">Все этапы</span>
+              </label>
+              <div class="grammar-quick__stages">
+                <label><input type="checkbox" name="stage" value="1"> 1. Поиск ошибок <small></small></label>
+                <label><input type="checkbox" name="stage" value="2"> 2. Корзины частей речи <small></small></label>
+                <label><input type="checkbox" name="stage" value="3"> 3. Части слова <small></small></label>
+              </div>
+              <div class="grammar-quick__actions">
+                <button class="button button--ghost" id="grammar-quick-cancel" type="button">Отмена</button>
+                <button class="button" id="grammar-quick-apply" type="submit">Начать раунд</button>
+              </div>
+            </form>
+          </dialog>
 
           <section id="grammar-game" aria-labelledby="grammar-game-title" hidden>
             <div class="grammar-demo__round-heading">
@@ -186,6 +208,7 @@
             </div>
             <div class="grammar-baskets__summary" id="grammar-morpheme-results" hidden>
               <h4 id="grammar-morpheme-results-title" tabindex="-1"></h4>
+              <p class="grammar-demo__meta" id="grammar-quick-summary" hidden></p>
               <dl class="grammar-score__metrics">
                 <div class="grammar-score__positive">
                   <dt>Часть слова определена верно</dt>
@@ -254,8 +277,8 @@
   <script src="js/menu.js" defer></script>
   <script src="coursework/demo/sentences.js?v=suffix-baskets" defer></script>
   <script src="coursework/demo/morpheme-data.js?v=suffix-baskets" defer></script>
-  <script src="coursework/demo/baskets.js?v=streak-audio" defer></script>
-  <script src="coursework/demo/morphemes.js?v=streak-audio" defer></script>
-  <script src="coursework/demo/game.js?v=streak-audio" defer></script>
+  <script src="coursework/demo/baskets.js?v=quick-check" defer></script>
+  <script src="coursework/demo/morphemes.js?v=quick-check" defer></script>
+  <script src="coursework/demo/game.js?v=quick-check" defer></script>
 </body>
 </html>
