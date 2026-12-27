@@ -1,129 +1,12 @@
 "use strict";
 
-const roundConfig = {
-  size: 20,
-  doubles: 3,
-  suffixes: 3,
-  types: ["sound", "vowel", "prefix", "swap", "unstressed-ao", "unstressed-ei"]
-};
-
-const catalog = sentenceBank.map(([sentence, variants, annotatedParts], id) => {
-  const parts = annotatedParts.split(" ");
-  let wordIndex = 0;
-  const tokens = sentence.split(/([\p{L}]+(?:[-‑][\p{L}]+)*)/u).filter(Boolean).map(text => {
-    const isWord = /^\p{L}/u.test(text);
-    return {
-      text,
-      isWord,
-      part: isWord ? parts[wordIndex++] : null,
-      variants: variants
-        .filter(([original]) => original === text)
-        .flatMap(([, misspelling, type]) => {
-          const morpheme = morphemeAnswers.get(`${text}:${misspelling}`);
-          return morpheme ? [{ misspelling, type, morpheme }] : [];
-        })
-    };
-  });
-  return { id, tokens };
-});
-
-function shuffle(items) {
-  const shuffled = [...items];
-  for (let index = shuffled.length - 1; index > 0; index--) {
-    const other = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
-  }
-  return shuffled;
-}
-
-function generateRound(previousIds = new Set()) {
-  const { size, doubles, suffixes, types } = roundConfig;
-  const available = shuffle(catalog.map(entry => ({
-    entry,
-    targets: entry.tokens.map((token, index) => ({
-      index,
-      variants: token.variants.filter(variant => types.includes(variant.type))
-    })).filter(target => target.variants.length)
-  }))).sort((a, b) => Number(previousIds.has(a.entry.id)) - Number(previousIds.has(b.entry.id)));
-
-  function takeSentence(errorCount, accepts) {
-    const index = available.findIndex(({ targets }) =>
-      targets.length >= errorCount && (!accepts || targets.some(target => target.variants.some(accepts)))
-    );
-    if (index === -1) {
-      throw new Error("Недостаточно проверенных предложений для раунда.");
-    }
-
-    const [{ entry, targets }] = available.splice(index, 1);
-    const candidates = shuffle(targets);
-    if (accepts) {
-      const requiredIndex = candidates.findIndex(target => target.variants.some(accepts));
-      const [required] = candidates.splice(requiredIndex, 1);
-      candidates.unshift({ ...required, variants: required.variants.filter(accepts) });
-    }
-
-    const replacements = new Map(candidates.slice(0, errorCount).map(target => [
-      target.index, shuffle(target.variants)[0]
-    ]));
-    return {
-      id: entry.id,
-      tokens: entry.tokens.map((token, tokenIndex) => {
-        const variant = replacements.get(tokenIndex);
-        return {
-          id: `${entry.id}-${tokenIndex}`,
-          text: variant?.misspelling ?? token.text,
-          correct: token.text,
-          isWord: token.isWord,
-          part: token.part,
-          error: variant?.type ?? null,
-          morpheme: variant?.morpheme ?? null
-        };
-      })
-    };
-  }
-
-  const sentences = [];
-  for (let index = 0; index < doubles; index++) {
-    sentences.push(takeSentence(2));
-  }
-  // Reserve one sentence per error type so every round contains all types.
-  for (const type of types) {
-    sentences.push(takeSentence(1, variant =>
-      variant.type === type && (type !== "vowel" || variant.morpheme.part === "root")
-    ));
-  }
-  for (let index = 0; index < suffixes; index++) {
-    sentences.push(takeSentence(1, variant => variant.morpheme.part === "suffix"));
-  }
-  while (sentences.length < size) {
-    sentences.push(takeSentence(0));
-  }
-  return shuffle(sentences);
-}
-
-function wordResult(token, selected) {
-  if (token.error) {
-    return selected ? "found" : "missed";
-  }
-  return selected ? "extra" : null;
-}
-
-function scoreRound(sentences, selectedWords) {
-  const score = { found: 0, missed: 0, extra: 0, sentenceCount: sentences.length, wordResults: [] };
-  for (const sentence of sentences) {
-    for (const token of sentence.tokens) {
-      const result = wordResult(token, selectedWords.has(token.id));
-      if (result) {
-        score[result]++;
-        score.wordResults.push({ id: token.id, part: token.part, result });
-      }
-    }
-  }
-  return score;
-}
-
 const byId = id => document.getElementById(`grammar-${id}`);
 const setup = byId("setup");
+
+// The optional parent link is local when the full site is opened from its archive.
+if (location.protocol === "file:" && location.pathname.endsWith("/kegl/coursework/index.html")) {
+  byId("site").href = "../index.html";
+}
 const startButton = byId("start");
 const game = byId("game");
 const basketStage = byId("baskets");
@@ -160,8 +43,44 @@ let revealedCount = 0;
 const selectedWords = new Set();
 const confirmedWords = new Set();
 let spellingScore;
-const openMorphemes = createMorphemeQuiz(morphemeStage, recordStage, passed => passed ? showSetup() : beginRound());
-const basketBoard = createBasketBoard(basketStage, recordStage, showMorphemes);
+const morphemes = createMorphemeQuiz(morphemeStage, recordStage, passed => passed ? showSetup() : beginRound(), setScore);
+const basketBoard = createBasketBoard(basketStage, recordStage, showMorphemes, setScore);
+const catalog = buildCatalog(typeof sentenceBank === "undefined" ? [] : sentenceBank,
+  typeof morphemeAnswers === "undefined" ? null : morphemeAnswers);
+const selectedLevel = () => setup.querySelector("input[name=level]:checked")?.value || "normal";
+const players = createPlayers(byId, selectedLevel, () => setup.hidden && stageResults.length < 3, showSetup);
+const stagePoints = [0, 0, 0];
+let repeated = false;
+let timer = null;
+let started = 0;
+
+function setScore(stage, points) {
+  stagePoints[stage] = points;
+  const sum = stagePoints.reduce((total, value) => total + value, 0);
+  byId("points").textContent = sum;
+  return sum;
+}
+
+function updateTime() {
+  const elapsed = Math.floor((performance.now() - started) / 1000);
+  byId("time").textContent = formatTime(elapsed);
+  return elapsed;
+}
+
+function stopTimer() {
+  window.clearInterval(timer);
+  timer = null;
+}
+
+function finishRound(total) {
+  stopTimer();
+  const elapsed = updateTime();
+  byId("retry").hidden = true;
+  byId("total").textContent = "Баллы за раунд — " + total + " из " + maxPoints(selectedLevel()) + " · Время " + formatTime(elapsed);
+  byId("save-status").textContent = automaticStages.size || repeated
+    ? "Тренировочный раунд. Результат не входит в рейтинг."
+    : players.save(total, elapsed);
+}
 
 function errorWords() {
   return sentences.flatMap(sentence => sentence.tokens.filter(token => token.error));
@@ -184,15 +103,15 @@ function showMorphemes() {
   morphemeStage.hidden = false;
   morphemeStage.querySelector(".grammar-demo__round-heading").prepend(quickButton);
   const automatic = automaticStages.has(3);
-  openMorphemes(errorWords(), automatic);
+  morphemes.open(errorWords(), automatic);
   if (!automatic) {
     focusHeading(byId("morpheme-title"), morphemeStage, stageScrollBehavior());
   }
 }
 
 const announcements = new Map([
-  [2, { url: "coursework/demo/audio/double-kill.mp3" }],
-  [3, { url: "coursework/demo/audio/triple-kill.mp3" }]
+  [2, { url: "audio/double-kill.mp3" }],
+  [3, { url: "audio/triple-kill.mp3" }]
 ]);
 let audioContext;
 
@@ -252,8 +171,12 @@ function playNextAnnouncement() {
 }
 
 function recordStage(perfect) {
+  const stage = stageResults.length;
+  if (stage >= stageChoices.length) return perfectStreak;
+  const total = setScore(stage, stagePoints[stage] + (perfect ? 20 : 0));
   stageResults.push(perfect);
   if (stageResults.length === stageChoices.length) {
+    finishRound(total);
     quickDialog.close();
     quickButton.hidden = true;
     const summary = byId("quick-summary");
@@ -351,7 +274,13 @@ function revealSentences(showAll = false) {
 }
 
 function resetRoundProgress() {
+  basketBoard.cancel();
+  morphemes.cancel();
+  stopTimer();
   stopAnnouncements();
+  stagePoints.fill(0);
+  setScore(0, 0);
+  repeated = false;
   perfectStreak = 0;
   automaticStages.clear();
   stageResults.length = 0;
@@ -360,6 +289,7 @@ function resetRoundProgress() {
 
 function showSetup() {
   resetRoundProgress();
+  byId("bar").hidden = true;
   byId("launch").append(quickButton);
   game.hidden = true;
   basketStage.hidden = true;
@@ -380,14 +310,35 @@ function stageScrollBehavior() {
 
 function beginRound() {
   const previousIds = new Set(sentences.map(sentence => sentence.id));
-  sentences = generateRound(previousIds);
+  const level = selectedLevel();
+  try {
+    sentences = generateRound(catalog, level, previousIds);
+  } catch {
+    showSetup();
+    byId("error").textContent = "Не удалось собрать задания. Проверь, что папка data с обоими файлами игры распакована целиком.";
+    byId("error").hidden = false;
+    return false;
+  }
   resetRoundProgress();
+  byId("error").hidden = true;
+  byId("bar").hidden = false;
+  byId("retry").hidden = false;
+  byId("points").title = "Максимум за раунд — " + maxPoints(level);
+  byId("level").textContent = levels[level].label;
+  started = performance.now();
+  updateTime();
+  timer = window.setInterval(updateTime, 1000);
+  roundNumber++;
+  showSearch();
+  return true;
+}
+
+function showSearch() {
   game.querySelector(".grammar-demo__round-heading").prepend(quickButton);
   revealedCount = 0;
   selectedWords.clear();
   confirmedWords.clear();
   spellingScore = null;
-  roundNumber++;
 
   selectionNumber.textContent = "0";
   setMarkMode(false);
@@ -404,12 +355,13 @@ function beginRound() {
   morphemeStage.hidden = true;
   game.hidden = false;
   backToStartButton.hidden = false;
-  focusHeading(byId("game-title"), game);
+  focusHeading(byId("game-title"), byId("demo-title"));
 }
 
 function checkRound() {
   spellingScore = scoreRound(sentences, selectedWords);
   const spellingPassed = spellingScore.missed === 0 && spellingScore.extra === 0;
+  setScore(0, Math.max(0, spellingScore.found - spellingScore.extra) * 10);
   recordStage(spellingPassed);
   resultTitle.textContent = "Итоги поиска";
   byId("found-count").textContent = spellingScore.found;
@@ -423,7 +375,7 @@ function checkRound() {
   sentenceActions.hidden = true;
   playPanel.hidden = true;
   resultPanel.hidden = false;
-  focusHeading(resultTitle, game);
+  focusHeading(resultTitle, byId("demo-title"));
 }
 
 startButton.addEventListener("click", () => {
@@ -504,6 +456,22 @@ showAllButton.addEventListener("click", () => {
 });
 
 backToStartButton.addEventListener("click", showSetup);
+
+byId("retry").addEventListener("click", () => {
+  const index = !morphemeStage.hidden ? 2 : !basketStage.hidden ? 1 : 0;
+  players.confirmAction("Начать этап заново?", "Ответы этого этапа сбросятся. Раунд станет тренировочным и не попадёт в рейтинг.", "Повторить", () => {
+    if (!setup.hidden || stageResults.length === 3) return;
+    repeated = true;
+    stopAnnouncements();
+    stageResults.length = index;
+    perfectStreak = 0;
+    for (const perfect of stageResults) perfectStreak = perfect ? perfectStreak + 1 : 0;
+    setScore(index, 0);
+    automaticStages.delete(index + 1);
+    [showSearch, showBaskets, showMorphemes][index]();
+  });
+});
+
 nextButton.addEventListener("click", () => {
   if (basketStage.hidden) {
     showBaskets();
@@ -557,7 +525,7 @@ quickForm.addEventListener("submit", event => {
   quickDialog.close();
   if (!setup.hidden) {
     roundNumber = 0;
-    beginRound();
+    if (!beginRound()) return;
   }
   for (const choice of stageChoices.slice(stageResults.length)) {
     const stage = Number(choice.value);

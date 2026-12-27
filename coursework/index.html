@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Грамматическая корзина — игра по русскому языку · Кегль</title>
+  <meta name="description" content="Найди ошибки в 20 предложениях, разложи слова по частям речи и определи морфемы. Три уровня сложности и личные рекорды на этом устройстве.">
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <script src="data/sentences.js" defer></script>
+  <script src="data/morpheme-data.js" defer></script>
+  <script src="js/round.js" defer></script>
+  <script src="js/baskets.js" defer></script>
+  <script src="js/morphemes.js" defer></script>
+  <script src="js/players.js" defer></script>
+  <script src="js/game.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К игре</a>
+  <header class="masthead">
+    <div class="container masthead__inner">
+      <a class="logo" id="grammar-site" href="https://bdbodya.github.io/kegl/" title="На главную страницу сайта «Кегль»" aria-label="На главную страницу сайта «Кегль»">
+        <span class="logo__mark" aria-hidden="true"><span></span></span>
+        <span class="logo__text">кегль</span>
+      </a>
+      <nav class="game-nav" aria-label="Меню игры">
+        <button id="grammar-back-to-start" type="button" hidden>К началу<span class="wide-only"> игры</span></button>
+        <button data-open="rules" type="button" aria-haspopup="dialog">Правила</button>
+        <button data-open="rating" type="button" aria-haspopup="dialog">Рейтинг</button>
+        <button data-open="login" id="grammar-login-open" type="button" aria-haspopup="dialog">Войти</button>
+        <button id="grammar-logout" type="button" hidden>Выйти</button>
+      </nav>
+    </div>
+    <div class="round-bar" id="grammar-bar" hidden>
+      <div class="container round-bar__inner">
+        <strong id="grammar-who"></strong>
+        <span id="grammar-level"></span>
+        <span class="clock">Время <b id="grammar-time">00:00</b></span>
+        <span class="tally">Баллы <b id="grammar-points">0</b></span>
+        <button id="grammar-retry" type="button">Повторить этап</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container coursework-page" id="main" tabindex="-1">
+    <h1 class="game-title" id="grammar-demo-title" tabindex="-1">Грамматическая корзина</h1>
+    <noscript>Включи JavaScript, чтобы начать игру.</noscript>
+    <section class="grammar-demo" id="grammar-demo" aria-labelledby="grammar-demo-title">
+      <div id="grammar-setup">
+        <div class="welcome">
+          <div class="welcome__copy">
+            <h2>Новая игра</h2>
+            <p>Найди ошибки в 20 предложениях, разложи исправленные слова по частям речи и укажи, где была ошибка.</p>
+          </div>
+          <div class="word-sample">
+            <p>К кормушке <mark>прелетел</mark> воробей.</p>
+            <p><span>Правильно</span> <strong>прилетел</strong></p>
+          </div>
+        </div>
+        <fieldset class="levels">
+          <legend>Сложность</legend>
+          <div class="levels__grid">
+            <label><input type="radio" name="level" value="easy"><span>Лёгкая<small>9 ошибок</small></span></label>
+            <label><input type="radio" name="level" value="normal" checked><span>Средняя<small>15 ошибок</small></span></label>
+            <label><input type="radio" name="level" value="hard"><span>Сложная<small>21 ошибка</small></span></label>
+          </div>
+        </fieldset>
+        <div class="identity">
+          <strong id="grammar-player">Гость</strong>
+          <button type="button" data-open="login" id="grammar-identify" aria-haspopup="dialog">Войти по имени</button>
+          <span id="grammar-player-hint">Гостевые раунды не входят в рейтинг.</span>
+        </div>
+        <div class="grammar-demo__launch" id="grammar-launch">
+          <button class="button" id="grammar-start" type="button">Начать раунд</button>
+          <button class="button button--ghost" id="grammar-quick-open" type="button" aria-haspopup="dialog" aria-controls="grammar-quick">Быстрая проверка</button>
+        </div>
+        <p id="grammar-error" role="alert" hidden></p>
+      </div>
+
+      <dialog class="grammar-quick" id="grammar-login" aria-labelledby="login-title">
+        <form id="grammar-login-form" novalidate>
+          <h2 id="login-title">Вход в игру</h2>
+          <p>Придумай имя или введи прежнее, чтобы продолжить играть под ним на этом устройстве.</p>
+          <label for="grammar-name">Имя игрока</label>
+          <input id="grammar-name" name="player" type="text" maxlength="24" autocomplete="off" required autofocus aria-describedby="grammar-name-error">
+          <p id="grammar-name-error" role="alert" hidden></p>
+          <p id="grammar-login-warning" hidden>Смена игрока завершит текущий раунд без записи в рейтинг.</p>
+          <div class="grammar-quick__actions">
+            <button type="button" class="button button--ghost" data-close>Отмена</button>
+            <button type="submit" class="button">Войти</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="grammar-quick guide" id="grammar-rules" aria-labelledby="rules-title">
+        <h2 id="rules-title">Правила игры</h2>
+        <ol>
+          <li><b>Найди ошибки.</b> В предложении от нуля до двух ошибок. Левой кнопкой отметь ошибочное слово, правой — верное. Повторный клик снимает отметку. Кнопка «Отмечать верные» меняет действия местами. После последней строки нажми «Проверить».</li>
+          <li><b>Разложи слова.</b> Перетащи карточку в корзину или нажми на слово, затем на корзину. Наведи указатель на само слово, чтобы прочитать предложение. Ошибся — попробуй снова.</li>
+          <li><b>Укажи часть слова.</b> Нажми на знак или клавишу Q (приставка), W (корень), E (суффикс).</li>
+        </ol>
+        <h3>Как набрать баллы</h3>
+        <p>По 10 баллов за найденную ошибку, верную корзину с первой попытки и верную часть слова. Лишняя отметка отнимает 10 баллов за поиск. Счёт за этап не опускается ниже нуля. Лишние слова в корзинах баллов не дают.</p>
+        <p>За каждый безошибочный этап полагается ещё 20 баллов. Два и три таких этапа подряд открывают звуковые награды.</p>
+        <p>Время идёт без ограничения. При равном счёте выше тот, кто справился быстрее. В рейтинг попадают завершённые раунды под своим именем без автопрохождения и повтора этапа.</p>
+        <div class="grammar-quick__actions"><button type="button" class="button" data-close>Понятно</button></div>
+      </dialog>
+
+      <dialog class="grammar-quick rating" id="grammar-rating" aria-labelledby="rating-title">
+        <h2 id="rating-title">Рейтинг игроков</h2>
+        <p>Лучший результат каждого игрока на этом устройстве для выбранной сложности.</p>
+        <div class="rating-filters">
+          <label>Сложность<select id="grammar-filter">
+            <option value="easy">Лёгкая</option><option value="normal">Средняя</option><option value="hard">Сложная</option>
+          </select></label>
+          <label>Сортировка<select id="grammar-sort">
+            <option value="points">По баллам</option><option value="time">По времени</option><option value="name">По имени</option>
+          </select></label>
+        </div>
+        <table aria-label="Результаты игроков">
+          <thead><tr><th scope="col">№</th><th scope="col">Игрок</th><th scope="col">Баллы</th><th scope="col">Время</th></tr></thead>
+          <tbody id="grammar-records"></tbody>
+        </table>
+        <p id="grammar-empty">Пока нет результатов. Войди по имени и пройди раунд самостоятельно.</p>
+        <p id="grammar-storage-status" role="status" hidden></p>
+        <div class="grammar-quick__actions">
+          <button class="button button--ghost" id="grammar-clear" type="button">Очистить рейтинг</button>
+          <button class="button" type="button" data-close>Закрыть</button>
+        </div>
+      </dialog>
+
+      <dialog class="grammar-quick" id="grammar-confirm" aria-labelledby="grammar-confirm-title">
+        <h2 id="grammar-confirm-title"></h2>
+        <p id="grammar-confirm-text"></p>
+        <form method="dialog" class="grammar-quick__actions">
+          <button class="button button--ghost" value="cancel" autofocus>Отмена</button>
+          <button class="button" id="grammar-accept" value="yes"></button>
+        </form>
+      </dialog>
+
+      <dialog class="grammar-quick" id="grammar-quick" aria-labelledby="grammar-quick-title" aria-describedby="grammar-quick-hint">
+        <form id="grammar-quick-form">
+          <h2 id="grammar-quick-title">Быстрая проверка</h2>
+          <p id="grammar-quick-hint">Игра пройдёт выбранные этапы без ошибок. Остальные можно пройти вручную. Раунд с автоматическими ответами не попадёт в рейтинг.</p>
+          <label class="grammar-quick__all">
+            <input type="checkbox" id="grammar-quick-all"> <span id="grammar-quick-all-label">Все этапы</span>
+          </label>
+          <div class="grammar-quick__stages">
+            <label><input type="checkbox" name="stage" value="1"> 1. Поиск ошибок <small></small></label>
+            <label><input type="checkbox" name="stage" value="2"> 2. Корзины частей речи <small></small></label>
+            <label><input type="checkbox" name="stage" value="3"> 3. Части слова <small></small></label>
+          </div>
+          <div class="grammar-quick__actions">
+            <button class="button button--ghost" id="grammar-quick-cancel" type="button">Отмена</button>
+            <button class="button" id="grammar-quick-apply" type="submit">Начать раунд</button>
+          </div>
+        </form>
+      </dialog>
+
+      <section id="grammar-game" aria-labelledby="grammar-game-title" hidden>
+        <div class="grammar-demo__round-heading">
+          <p class="grammar-demo__meta" id="grammar-round-meta"></p>
+          <h2 class="step-title" id="grammar-game-title" tabindex="-1">Найди ошибки</h2>
+          <p id="grammar-round-instructions"></p>
+          <span id="grammar-word-confirmed" hidden>Отмечено как верное</span>
+        </div>
+
+        <div class="grammar-demo__round" id="grammar-round-layout">
+          <div class="grammar-demo__panel" role="group" aria-label="Управление раундом">
+            <div id="grammar-play-panel">
+              <p id="grammar-selection-count" role="status">Отмечено как ошибки: <strong>0</strong></p>
+              <button class="button button--ghost button--small grammar-demo__mark-mode" id="grammar-mark-mode" type="button" aria-pressed="false">Отмечать верные</button>
+            </div>
+            <div id="grammar-result-panel" hidden>
+              <h3 id="grammar-result-title" tabindex="-1"></h3>
+              <dl class="grammar-demo__stats">
+                <div><dt>Найдено</dt><dd id="grammar-found-count"></dd></div>
+                <div><dt>Пропущено</dt><dd id="grammar-missed-count"></dd></div>
+                <div><dt>Лишние отметки</dt><dd id="grammar-extra-count"></dd></div>
+              </dl>
+              <button class="button" id="grammar-next" type="button" aria-controls="grammar-baskets">К корзинам</button>
+            </div>
+          </div>
+          <div class="grammar-demo__sentences">
+            <ol class="sentence-list" id="grammar-sentence-list" aria-label="Предложения раунда"></ol>
+            <div class="grammar-demo__sentence-actions" id="grammar-sentence-actions">
+              <button class="button" id="grammar-advance" type="button" aria-controls="grammar-sentence-list">Далее</button>
+              <button class="button button--ghost" id="grammar-show-all" type="button" aria-controls="grammar-sentence-list">Показать все предложения</button>
+              <span id="grammar-sentence-progress" role="status"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grammar-baskets" id="grammar-baskets" aria-labelledby="grammar-baskets-title" hidden>
+        <div class="grammar-demo__round-heading">
+          <p class="grammar-demo__meta">Этап 2 из 3</p>
+          <h2 class="step-title" id="grammar-baskets-title" tabindex="-1">Корзины частей речи</h2>
+          <p id="grammar-sort-instructions">Разложи все слова с ошибками и слова, которые ты отметил как ошибочные. Нажми на слово и корзину или перетащи карточку.</p>
+          <span id="grammar-basket-filled" hidden>Корзина заполнена</span>
+        </div>
+        <div class="grammar-baskets__pool">
+          <h3>Слова для распределения</h3>
+          <p id="grammar-sort-empty" hidden>В этом раунде нет слов для распределения.</p>
+          <ul class="grammar-baskets__words" id="grammar-unsorted" aria-label="Слова для распределения"></ul>
+        </div>
+        <ul class="grammar-baskets__grid" id="grammar-basket-grid" aria-label="Корзины по частям речи"></ul>
+        <div class="grammar-baskets__toolbar" id="grammar-sort-actions">
+          <p id="grammar-sort-progress" role="status"></p>
+          <button class="button" id="grammar-check-baskets" type="button" aria-controls="grammar-morphemes">К частям слова</button>
+        </div>
+        <div class="grammar-baskets__summary" id="grammar-final-score" hidden>
+          <h3>Итоги поиска и сортировки</h3>
+          <dl class="grammar-score__metrics">
+            <div class="grammar-score__positive">
+              <dt>Найдено ошибок</dt>
+              <dd class="grammar-score__value" id="grammar-final-found-rate"></dd>
+              <dd class="grammar-score__detail" id="grammar-final-found-detail"></dd>
+            </div>
+            <div class="grammar-score__negative">
+              <dt>Лишних отметок на предложение</dt>
+              <dd class="grammar-score__value" id="grammar-final-extra-average"></dd>
+              <dd class="grammar-score__detail" id="grammar-final-extra"></dd>
+            </div>
+            <div class="grammar-score__negative">
+              <dt>Пропущено ошибок</dt>
+              <dd class="grammar-score__value" id="grammar-final-missed"></dd>
+            </div>
+            <div class="grammar-score__negative">
+              <dt>Неверных попыток сортировки</dt>
+              <dd class="grammar-score__value" id="grammar-final-baskets"></dd>
+            </div>
+          </dl>
+          <h4 class="grammar-score__parts-title" id="grammar-final-parts-title">По частям речи</h4>
+          <p class="grammar-score__table-hint">Прокрути таблицу вправо, чтобы увидеть все показатели.</p>
+          <div class="grammar-score__table-wrap" role="region" aria-labelledby="grammar-final-parts-title" tabindex="0">
+            <table class="grammar-score__table" aria-labelledby="grammar-final-parts-title">
+              <thead>
+                <tr>
+                  <th scope="col">Часть речи</th>
+                  <th scope="col" class="grammar-score__positive">Найдено ошибок</th>
+                  <th scope="col" class="grammar-score__positive">В корзину с первого раза</th>
+                  <th scope="col" class="grammar-score__negative">Пропущено</th>
+                  <th scope="col" class="grammar-score__negative">Лишние отметки</th>
+                  <th scope="col" class="grammar-score__negative">Промахи при сортировке</th>
+                </tr>
+              </thead>
+              <tbody id="grammar-final-parts"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="grammar-morphemes" id="grammar-morphemes" aria-labelledby="grammar-morpheme-title" hidden>
+        <div class="grammar-demo__round-heading">
+          <div class="grammar-morphemes__meta">
+            <p class="grammar-demo__meta">Этап 3 из 3</p>
+            <p class="grammar-morphemes__shortcut-hint">
+              <span><kbd>Q</kbd> — приставка</span>
+              <span><kbd>W</kbd> — корень</span>
+              <span><kbd>E</kbd> — суффикс</span>
+            </p>
+          </div>
+          <h2 class="step-title" id="grammar-morpheme-title" tabindex="-1">В какой части слова ошибка?</h2>
+        </div>
+        <div class="grammar-morphemes__play" id="grammar-morpheme-play">
+          <div class="grammar-morphemes__choices" id="grammar-morpheme-choices" role="group" aria-label="Выбери часть слова"></div>
+          <p class="grammar-morphemes__progress" id="grammar-morpheme-progress" role="status"></p>
+          <p class="grammar-morphemes__word" id="grammar-morpheme-word" aria-live="polite"></p>
+          <p class="grammar-morphemes__feedback" id="grammar-morpheme-feedback" role="status"></p>
+        </div>
+        <div class="grammar-baskets__summary" id="grammar-morpheme-results" hidden>
+          <h3 id="grammar-morpheme-results-title" tabindex="-1"></h3>
+          <p class="round-total" id="grammar-total"></p>
+          <p id="grammar-save-status"></p>
+          <p class="grammar-demo__meta" id="grammar-quick-summary" hidden></p>
+          <dl class="grammar-score__metrics">
+            <div class="grammar-score__positive">
+              <dt>Часть слова определена верно</dt>
+              <dd class="grammar-score__value" id="grammar-morpheme-rate"></dd>
+              <dd class="grammar-score__detail" id="grammar-morpheme-count"></dd>
+            </div>
+            <div class="grammar-score__negative">
+              <dt>Неверных ответов</dt>
+              <dd class="grammar-score__value" id="grammar-morpheme-wrong"></dd>
+            </div>
+          </dl>
+          <h4 class="grammar-score__parts-title" id="grammar-morpheme-parts-title">По частям слова</h4>
+          <div class="grammar-score__table-wrap">
+            <table class="grammar-score__table grammar-morphemes__table" aria-labelledby="grammar-morpheme-parts-title">
+              <thead>
+                <tr>
+                  <th scope="col">Часть слова</th>
+                  <th scope="col" class="grammar-score__positive">Верно</th>
+                  <th scope="col" class="grammar-score__negative">Неверно</th>
+                </tr>
+              </thead>
+              <tbody id="grammar-morpheme-parts"></tbody>
+            </table>
+          </div>
+          <button class="button" id="grammar-morpheme-finish" type="button">Новый раунд</button>
+          <button type="button" class="button button--ghost" data-open="rating">Рейтинг</button>
+        </div>
+      </section>
+    </section>
+
+  </main>
+  <footer class="container credits">
+    <p class="demo__hint">Часть предложений адаптирована из <a href="https://github.com/Askinkaty/Russian_learner_corpus_ReLCo">корпуса ReLCo</a> (<a href="data/license-relco.txt">MIT</a>).
+      Голос диктора — <a href="https://freesound.org/people/jkerman/sounds/718360/">jkerman</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), фрагменты с дополнительными эффектами.</p>
+  </footer>
+</body>
+</html>

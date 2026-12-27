@@ -9,7 +9,7 @@ function makeMorphemeSymbol(part) {
   return symbol;
 }
 
-function createMorphemeQuiz(root, recordStage, continueRound) {
+function createMorphemeQuiz(root, recordStage, continueRound, setScore) {
   const get = name => root.querySelector(`#grammar-morpheme-${name}`);
   const choices = get("choices");
   const play = get("play");
@@ -121,6 +121,7 @@ function createMorphemeQuiz(root, recordStage, continueRound) {
     const outcome = correct ? "correct" : "wrong";
     if (correct) {
       correctCount++;
+      setScore(2, correctCount * 10);
     }
     byPart.get(part)[outcome]++;
     return outcome;
@@ -188,12 +189,16 @@ function createMorphemeQuiz(root, recordStage, continueRound) {
   });
 
   finish.addEventListener("click", () => continueRound(passed));
-  return (roundWords, automatic) => {
+  function cancel() {
     window.clearTimeout(answerTimer);
     answerTimer = null;
     firstWordObserver.unobserve(word);
     wordMotion?.cancel();
     wordMotion = null;
+  }
+
+  function open(roundWords, automatic) {
+    cancel();
     words = roundWords;
     index = 0;
     correctCount = 0;
@@ -208,5 +213,6 @@ function createMorphemeQuiz(root, recordStage, continueRound) {
       play.hidden = false;
       showWord();
     }
-  };
+  }
+  return { open, cancel };
 }
